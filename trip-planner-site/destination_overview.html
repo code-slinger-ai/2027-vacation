@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vacation Overview — Possible Destinations</title>
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#f6f5f2; --panel:#ffffff; --ink:#1f2430; --muted:#6b7280;
+    --line:#e5e3dd; --accent:#8b5e34; --accent-dark:#5f3f22; --accent-soft:#f1e6d8;
+    --good:#3f7d5c; --good-bg:#e8f3ee; --gold:#c99a3d;
+    --warn:#a15c1f; --warn-bg:#fbeee0;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5;
+  }
+  .wrap{max-width:1080px; margin:0 auto; padding:28px 20px 60px;}
+  header.top{
+    background:linear-gradient(135deg, var(--accent-dark), var(--accent));
+    color:#fff; border-radius:14px; padding:26px 28px; margin-bottom:22px;
+    box-shadow:0 6px 18px rgba(95,63,34,.18);
+  }
+  header.top h1{margin:0 0 6px; font-size:1.5rem; font-weight:700;}
+  header.top .sub{opacity:.92; font-size:.92rem;}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(300px,1fr)); gap:16px; margin-bottom:26px;}
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:20px 22px; box-shadow:0 1px 3px rgba(0,0,0,.03); display:flex; flex-direction:column;
+  }
+  .card h2{margin:0 0 4px; font-size:1.08rem;}
+  .card .type{
+    display:inline-block; align-self:flex-start; background:var(--accent-soft); color:var(--accent-dark);
+    font-size:.72rem; font-weight:700; padding:3px 10px; border-radius:99px; margin-bottom:10px; text-transform:uppercase; letter-spacing:.03em;
+  }
+  .card .desc{font-size:.87rem; color:#374151; margin-bottom:12px; flex:1;}
+  .card .row{display:flex; justify-content:space-between; font-size:.82rem; padding:6px 0; border-top:1px solid var(--line);}
+  .card .row b{color:var(--muted); font-weight:600;}
+  .card .cost{font-weight:700; color:var(--accent-dark);}
+  .card a.detail-link{
+    margin-top:12px; display:inline-block; font-size:.82rem; font-weight:600; color:var(--accent-dark);
+    text-decoration:none; border:1.5px solid var(--accent); padding:7px 12px; border-radius:8px; text-align:center;
+  }
+  .card a.detail-link:hover{background:var(--accent-soft);}
+  .card.placeholder{
+    display:flex; align-items:center; justify-content:center; border-style:dashed; color:var(--muted);
+    background:#fbfaf8; text-align:center; font-size:.85rem; min-height:180px;
+  }
+  .card.placeholder b{display:block; color:var(--ink); font-size:.95rem; margin-bottom:4px;}
+
+  section.tips{
+    background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:20px 22px; margin-bottom:16px;
+  }
+  section.tips h2{font-size:1.05rem; margin:0 0 10px;}
+  table{width:100%; border-collapse:collapse; font-size:.85rem;}
+  th, td{text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); vertical-align:top;}
+  th{color:var(--muted); font-weight:600; font-size:.75rem; text-transform:uppercase; letter-spacing:.03em;}
+  .refs{font-size:.82rem;}
+  .refs h3{font-size:.85rem; text-transform:uppercase; letter-spacing:.03em; color:var(--muted); margin:14px 0 8px;}
+  .refs h3:first-child{margin-top:0;}
+  .refs ul{margin:0 0 4px; padding-left:18px;}
+  .refs li{margin-bottom:5px;}
+  .refs a{color:var(--accent-dark);}
+
+  h2.section-title{font-size:1.15rem; margin:26px 0 12px; padding-bottom:8px; border-bottom:2px solid var(--line);}
+
+  details.dest{
+    background:var(--panel); border:1px solid var(--line); border-radius:12px; margin-bottom:12px;
+    overflow:hidden;
+  }
+  details.dest[open]{box-shadow:0 3px 10px rgba(0,0,0,.05);}
+  details.dest summary{
+    list-style:none; cursor:pointer; padding:16px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px;
+  }
+  details.dest summary::-webkit-details-marker{display:none;}
+  details.dest summary .s-left{display:flex; align-items:center; gap:12px; flex-wrap:wrap;}
+  details.dest summary .flag{font-size:1.4rem;}
+  details.dest summary .name{font-weight:700; font-size:1.02rem;}
+  details.dest summary .type{
+    background:var(--accent-soft); color:var(--accent-dark); font-size:.7rem; font-weight:700;
+    padding:2px 9px; border-radius:99px; text-transform:uppercase; letter-spacing:.03em;
+  }
+  details.dest summary .chev{transition:transform .15s; color:var(--muted); font-size:.85rem;}
+  details.dest[open] summary .chev{transform:rotate(180deg);}
+  details.dest .body{padding:0 20px 20px;}
+  .dsec{margin-bottom:16px;}
+  .dsec h4{
+    margin:0 0 6px; font-size:.78rem; text-transform:uppercase; letter-spacing:.04em; color:var(--accent-dark); font-weight:700;
+  }
+  .dsec p{margin:0; font-size:.89rem; color:#374151;}
+  .dgrid{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  @media(max-width:680px){.dgrid{grid-template-columns:1fr;}}
+  .budget-box{
+    background:var(--accent-soft); border:1px solid #e2cfa9; border-radius:10px; padding:12px 16px;
+    display:flex; justify-content:space-between; align-items:center; margin-top:4px;
+  }
+  .budget-box .amt{font-weight:800; color:var(--accent-dark); font-size:1.1rem;}
+  .budget-box .lbl{font-size:.78rem; color:var(--muted);}
+  .refreshed{
+    font-size:.72rem; color:var(--muted); background:#f3f1ec; padding:2px 8px; border-radius:99px; white-space:nowrap;
+  }
+  ul.plain{margin:0; padding-left:18px; font-size:.89rem; color:#374151;}
+  ul.plain li{margin-bottom:3px;}
+
+  .cost-table{width:100%; border-collapse:collapse; font-size:.86rem; margin-top:2px;}
+  .cost-table td{padding:6px 4px; border-bottom:1px solid var(--line);}
+  .cost-table td.num{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; color:var(--ink);}
+  .cost-table tr.total td{font-weight:800; border-top:2px solid var(--accent); border-bottom:none; padding-top:9px; color:var(--accent-dark);}
+  .cost-table tr.total td.num{font-size:1.02rem;}
+  .callout{
+    background:var(--warn-bg); border:1px solid #e9cfa6; border-radius:10px; padding:10px 14px;
+    font-size:.85rem; color:#6b4118; margin-top:10px;
+  }
+  .callout b{color:#54330f;}
+  .callout .cot{font-weight:700; text-transform:uppercase; letter-spacing:.03em; font-size:.7rem; display:block; margin-bottom:3px; color:var(--warn);}
+  .extend-box{
+    display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--good-bg); border:1px solid #bfe0cd; border-radius:10px; padding:10px 16px; margin-top:10px;
+  }
+  .extend-box .et-label{font-size:.83rem; color:#2c5940;}
+  .extend-box .et-label b{display:block; font-size:.85rem;}
+  .extend-box .et-label span{font-size:.76rem; color:var(--muted);}
+  .extend-box .amt{font-weight:800; color:var(--good); font-size:1.05rem; white-space:nowrap;}
+
+  .backlog{
+    background:linear-gradient(135deg, var(--accent-dark), var(--accent)); color:#fff;
+    border-radius:14px; padding:24px 26px; margin-top:8px; box-shadow:0 6px 18px rgba(95,63,34,.18);
+  }
+  .backlog h2{margin:0 0 4px; font-size:1.15rem;}
+  .backlog .sub{opacity:.9; font-size:.85rem; margin-bottom:16px;}
+  .stat-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:14px; margin-bottom:18px;}
+  .stat-box{
+    background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.25); border-radius:10px;
+    padding:14px 16px;
+  }
+  .stat-box .num{font-size:1.5rem; font-weight:800; line-height:1.1;}
+  .stat-box .lbl{font-size:.75rem; opacity:.85; margin-top:4px;}
+  .backlog table{width:100%; border-collapse:collapse; font-size:.85rem; background:rgba(255,255,255,.06); border-radius:8px; overflow:hidden;}
+  .backlog table th, .backlog table td{padding:8px 12px; border-bottom:1px solid rgba(255,255,255,.18); color:#fff;}
+  .backlog table th{opacity:.8; font-weight:600; font-size:.72rem; text-transform:uppercase; letter-spacing:.03em; text-align:left;}
+  .backlog table tr:last-child td{border-bottom:none;}
+  .backlog table td.num{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .backlog .foot{font-size:.76rem; opacity:.8; margin-top:12px;}
+
+  /* Favorites / Visited toggles */
+  .fav-row{display:flex; gap:8px; margin:-2px 0 10px;}
+  .fav-btn{border:1.5px solid var(--line); background:#fff; border-radius:8px; padding:3px 10px; font-size:.72rem; font-weight:700; cursor:pointer; color:var(--muted); transition:.15s;}
+  .fav-btn:hover{border-color:var(--gold); color:var(--accent-dark);}
+  .fav-btn.on{border-color:var(--gold); background:#fff7e2; color:#8a6a1f;}
+  .fav-btn.visited-btn.on{border-color:var(--good); background:var(--good-bg); color:var(--good);}
+  .fav-btn-sm{border:1.5px solid transparent; background:#f2efe8; border-radius:6px; width:26px; height:24px; font-size:.8rem; line-height:1; cursor:pointer; color:var(--muted); margin-left:6px; transition:.15s;}
+  .fav-btn-sm:hover{background:#e9e4d8;}
+  .fav-btn-sm.on{background:#fff2cf; color:#8a6a1f;}
+  .fav-btn-sm.visited-btn.on{background:var(--good-bg); color:var(--good);}
+  .card[data-dest].is-favorite{border-color:var(--gold); box-shadow:0 0 0 2px rgba(201,154,61,.28);}
+  .card[data-dest].is-visited{background:#fbfaf6;}
+  .card[data-dest].is-visited h2{color:var(--muted);}
+  .visited-tag{display:none; font-size:.66rem; font-weight:700; color:var(--good); background:var(--good-bg); padding:1px 8px; border-radius:99px; margin-left:8px; vertical-align:middle;}
+  .card.is-visited .visited-tag{display:inline-block;}
+  details.dest.is-favorite > summary{background:#fff7e2;}
+  details.dest.is-visited > summary .name{color:var(--muted);}
+  .fav-summary{margin-bottom:28px;}
+  .fav-summary .dgrid{margin-top:4px;}
+  .fav-summary ul{list-style:none; padding-left:0; margin:0;}
+  .fav-summary li{padding:6px 0; border-bottom:1px dashed var(--line); font-size:.9rem;}
+  .fav-summary li:last-child{border-bottom:none;}
+  .fav-summary li.empty{color:var(--muted); font-style:italic; border-bottom:none;}
+  .fav-summary h4{margin:0 0 8px; font-size:.8rem; text-transform:uppercase; letter-spacing:.03em; color:var(--accent-dark);}
+  .fav-note{font-size:.82rem; color:var(--muted); margin:-6px 0 16px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1>🗺️ Vacation Destination Overview</h1>
+    <div class="sub">A running scoreboard of possible trips — vacation type, best season, and ballpark cost at a glance. Expand any destination below for the full breakdown (when to go, getting there, where to stay, what to do) — organized the way Fodor's and Frommer's structure their destination guides, so it's easy to compare and refresh over time.</div>
+    <div class="sub" style="margin-top:8px;">Looking for inspiration first? See <a href="top_destinations_2026.html" style="color:#fff; text-decoration:underline;">Top Destinations for 2026</a>, compiled from Fodor's, Condé Nast Traveler, Travel + Leisure, BBC, and U.S. News.</div>
+  </header>
+
+  <div class="grid">
+
+    <div class="card" data-dest="purdue">
+      <div class="fav-row"><button type="button" class="fav-btn" data-fav="purdue" title="Mark as favorite">☆ Favorite</button><button type="button" class="fav-btn visited-btn" data-visited="purdue" title="Mark as visited">✓ Visited</button></div>
+      <span class="type">College town · fall foliage</span>
+      <h2>Purdue University — West Lafayette, IN</h2>
+      <div class="desc">Weekend trip from Glen Rock, NJ to visit campus, catch a home football game, and see peak fall color on one of the country's top-ranked foliage campuses.</div>
+      <div class="row"><b>Best time</b><span>Mid-to-late October</span></div>
+      <div class="row"><b>Trip length</b><span>3 nights, Thu–Sun</span></div>
+      <div class="row"><b>Est. cost (2 people)</b><span class="cost">$1,010–$1,970</span></div>
+      <a class="detail-link" href="trip_detail_planner.html">Open full trip plan →</a>
+    </div>
+
+    <div class="card" data-dest="sedona">
+      <div class="fav-row"><button type="button" class="fav-btn" data-fav="sedona" title="Mark as favorite">☆ Favorite</button><button type="button" class="fav-btn visited-btn" data-visited="sedona" title="Mark as visited">✓ Visited</button></div>
+      <span class="type">Desert · hiking &amp; wellness</span>
+      <h2>Sedona, AZ</h2>
+      <div class="desc">Red-rock hiking, Jeep tours, and spa downtime — a compact long-weekend trip built around dramatic desert scenery.</div>
+      <div class="row"><b>Best time</b><span>Late Apr or late Sept (mild + fewer crowds)</span></div>
+      <div class="row"><b>Trip length</b><span>3–4 nights</span></div>
+      <div class="row"><b>Est. cost (2 people)</b><span class="cost">$1,660–$2,590</span></div>
+      <a class="detail-link" href="#dest-sedona">See full details ↓</a>
+    </div>
+
+    <div class="card" data-dest="iceland">
+      <div class="fav-row"><button type="button" class="fav-btn" data-fav="iceland" title="Mark as favorite">☆ Favorite</button><button type="button" class="fav-btn visited-btn" data-visited="iceland" title="Mark as visited">✓ Visited</button></div>
+      <span class="type">Nature · road trip</span>
+      <h2>Iceland</h2>
+      <div class="desc">Waterfalls, geothermal baths, and either northern lights or midnight sun depending on when you go — best explored as a self-drive Golden Circle loop.</div>
+      <div class="row"><b>Best time</b><span>Sept–Oct (aurora + mild) or Jun–Jul (midnight sun)</span></div>
+      <div class="row"><b>Trip length</b><span>5–7 nights</span></div>
+      <div class="row"><b>Est. cost (2 people)</b><span class="cost">$2,640–$3,830</span></div>
+      <a class="detail-link" href="#dest-iceland">See full details ↓</a>
+    </div>
+
+    <div class="card" data-dest="charleston">
+      <div class="fav-row"><button type="button" class="fav-btn" data-fav="charleston" title="Mark as favorite">☆ Favorite</button><button type="button" class="fav-btn visited-btn" data-visited="charleston" title="Mark as visited">✓ Visited</button></div>
+      <span class="type">Historic · coastal &amp; food</span>
+      <h2>Charleston, SC</h2>
+      <div class="desc">Walkable historic district, Lowcountry cuisine, plantation history, and nearby beaches — an easy direct flight from Newark.</div>
+      <div class="row"><b>Best time</b><span>April–May or Sept–Nov (October is the sweet spot)</span></div>
+      <div class="row"><b>Trip length</b><span>3–4 nights</span></div>
+      <div class="row"><b>Est. cost (2 people)</b><span class="cost">$1,300–$1,860</span></div>
+      <a class="detail-link" href="#dest-charleston">See full details ↓</a>
+    </div>
+
+    <div class="card" data-dest="tokyo">
+      <div class="fav-row"><button type="button" class="fav-btn" data-fav="tokyo" title="Mark as favorite">☆ Favorite</button><button type="button" class="fav-btn visited-btn" data-visited="tokyo" title="Mark as visited">✓ Visited</button></div>
+      <span class="type">Megacity · culture &amp; food</span>
+      <h2>Tokyo, Japan</h2>
+      <div class="desc">Neighborhoods, temples, food culture, and day trips into the countryside — the biggest trip in this set, in both distance and cost.</div>
+      <div class="row"><b>Best time</b><span>Late Oct–Nov (autumn colors, fewer crowds than cherry blossom season)</span></div>
+      <div class="row"><b>Trip length</b><span>5–7 nights</span></div>
+      <div class="row"><b>Est. cost (2 people)</b><span class="cost">$2,620–$4,560</span></div>
+      <a class="detail-link" href="#dest-tokyo">See full details ↓</a>
+    </div>
+
+    <div class="card" data-dest="alaska">
+      <div class="fav-row"><button type="button" class="fav-btn" data-fav="alaska" title="Mark as favorite">☆ Favorite</button><button type="button" class="fav-btn visited-btn" data-visited="alaska" title="Mark as visited">✓ Visited</button></div>
+      <span class="type">Wildlife · cruise or land tour</span>
+      <h2>Alaska</h2>
+      <div class="desc">Glaciers, whales, and the Big Five wildlife — either a round-trip Inside Passage cruise from Seattle/Vancouver, or a land-based Anchorage + Denali trip.</div>
+      <div class="row"><b>Best time</b><span>Late May–July peak; May &amp; Sept shoulder for value</span></div>
+      <div class="row"><b>Trip length</b><span>7 nights (cruise) or 7–10 nights (land)</span></div>
+      <div class="row"><b>Est. cost (2 people)</b><span class="cost">$4,600–$7,010 (cruise) / $2,940–$5,120 (land)</span></div>
+      <a class="detail-link" href="#dest-alaska">See full details ↓</a>
+    </div>
+
+    <div class="card" data-dest="australia">
+      <div class="fav-row"><button type="button" class="fav-btn" data-fav="australia" title="Mark as favorite">☆ Favorite</button><button type="button" class="fav-btn visited-btn" data-visited="australia" title="Mark as visited">✓ Visited</button></div>
+      <span class="type">Long-haul · city &amp; reef</span>
+      <h2>Australia</h2>
+      <div class="desc">Sydney icons paired with the Great Barrier Reef — a big, long-haul trip worth combining into one longer itinerary given the flight time.</div>
+      <div class="row"><b>Best time</b><span>Sept–Nov or Mar–May (Southern Hemisphere spring/autumn)</span></div>
+      <div class="row"><b>Trip length</b><span>10–12 nights</span></div>
+      <div class="row"><b>Est. cost (2 people)</b><span class="cost">$3,760–$6,180</span></div>
+      <a class="detail-link" href="#dest-australia">See full details ↓</a>
+    </div>
+
+    <div class="card" data-dest="safari">
+      <div class="fav-row"><button type="button" class="fav-btn" data-fav="safari" title="Mark as favorite">☆ Favorite</button><button type="button" class="fav-btn visited-btn" data-visited="safari" title="Mark as visited">✓ Visited</button></div>
+      <span class="type">Wildlife · safari</span>
+      <h2>African Safari (Kenya / Tanzania)</h2>
+      <div class="desc">Game drives and the Great Migration in the Masai Mara or Serengeti — the widest cost range of any trip here, from budget camping to ultra-luxury lodges.</div>
+      <div class="row"><b>Best time</b><span>Jun–Oct dry season; Jul–Oct for Great Migration river crossings</span></div>
+      <div class="row"><b>Trip length</b><span>7–10 nights</span></div>
+      <div class="row"><b>Est. cost (2 people)</b><span class="cost">$7,540–$13,150</span></div>
+      <a class="detail-link" href="#dest-safari">See full details ↓</a>
+    </div>
+
+    <div class="card" data-dest="prague">
+      <div class="fav-row"><button type="button" class="fav-btn" data-fav="prague" title="Mark as favorite">☆ Favorite</button><button type="button" class="fav-btn visited-btn" data-visited="prague" title="Mark as visited">✓ Visited</button></div>
+      <span class="type">Old-World · city break</span>
+      <h2>Prague, Czech Republic</h2>
+      <div class="desc">Gothic and Baroque Old Town, Charles Bridge, and (in season) Christmas markets — the most affordable international option in this set.</div>
+      <div class="row"><b>Best time</b><span>April or October (mild, fewer crowds); late Nov–mid Dec for Christmas markets</span></div>
+      <div class="row"><b>Trip length</b><span>4–5 nights</span></div>
+      <div class="row"><b>Est. cost (2 people)</b><span class="cost">$1,370–$2,090</span></div>
+      <a class="detail-link" href="#dest-prague">See full details ↓</a>
+    </div>
+
+    <div class="card" data-dest="costarica">
+      <div class="fav-row"><button type="button" class="fav-btn" data-fav="costarica" title="Mark as favorite">☆ Favorite</button><button type="button" class="fav-btn visited-btn" data-visited="costarica" title="Mark as visited">✓ Visited</button></div>
+      <span class="type">Rainforest · adventure &amp; beach</span>
+      <h2>Costa Rica</h2>
+      <div class="desc">Volcano hot springs and zip-lines in Arenal, then wildlife and beach in Manuel Antonio — a two-region, rental-car road trip.</div>
+      <div class="row"><b>Best time</b><span>Dec–Apr dry season (or Jun–Aug for the "green season" sweet spot)</span></div>
+      <div class="row"><b>Trip length</b><span>7 nights</span></div>
+      <div class="row"><b>Est. cost (2 people)</b><span class="cost">$2,930–$5,130</span></div>
+      <a class="detail-link" href="#dest-costarica">See full details ↓</a>
+    </div>
+
+    <div class="card" data-dest="galapagos">
+      <div class="fav-row"><button type="button" class="fav-btn" data-fav="galapagos" title="Mark as favorite">☆ Favorite</button><button type="button" class="fav-btn visited-btn" data-visited="galapagos" title="Mark as visited">✓ Visited</button></div>
+      <span class="type">Wildlife · islands</span>
+      <h2>Galápagos Islands</h2>
+      <div class="desc">Giant tortoises, sea lions, and up-close wildlife found nowhere else — a land-based island-hopping trip or a small-ship cruise.</div>
+      <div class="row"><b>Best time</b><span>Year-round; Dec–May for calm seas, Jun–Nov for wildlife activity</span></div>
+      <div class="row"><b>Trip length</b><span>7 nights</span></div>
+      <div class="row"><b>Est. cost (2 people)</b><span class="cost">$4,610–$7,320 (land) / $7,610–$12,320+ (cruise)</span></div>
+      <a class="detail-link" href="#dest-galapagos">See full details ↓</a>
+    </div>
+
+    <div class="card" data-dest="fiji">
+      <div class="fav-row"><button type="button" class="fav-btn" data-fav="fiji" title="Mark as favorite">☆ Favorite</button><button type="button" class="fav-btn visited-btn" data-visited="fiji" title="Mark as visited">✓ Visited</button></div>
+      <span class="type">Private island · ultra-luxury</span>
+      <h2>Fiji — Vomo Island</h2>
+      <div class="desc">A privately-owned island resort in the Mamanucas — the splurge trip in this set, priced accordingly.</div>
+      <div class="row"><b>Best time</b><span>Apr, Jun, or Nov for lower rates; year-round warm</span></div>
+      <div class="row"><b>Trip length</b><span>5 nights</span></div>
+      <div class="row"><b>Est. cost (2 people)</b><span class="cost">$5,930–$8,390</span></div>
+      <a class="detail-link" href="#dest-fiji">See full details ↓</a>
+    </div>
+
+    <div class="card" data-dest="mauritius">
+      <div class="fav-row"><button type="button" class="fav-btn" data-fav="mauritius" title="Mark as favorite">☆ Favorite</button><button type="button" class="fav-btn visited-btn" data-visited="mauritius" title="Mark as visited">✓ Visited</button></div>
+      <span class="type">Indian Ocean · beach resort</span>
+      <h2>Mauritius</h2>
+      <div class="desc">Beach resorts, lagoons, and hiking at Black River Gorges — a long-haul Indian Ocean trip with no nonstop flight from the US.</div>
+      <div class="row"><b>Best time</b><span>May–Jun or Sept–Oct shoulder season</span></div>
+      <div class="row"><b>Trip length</b><span>7 nights</span></div>
+      <div class="row"><b>Est. cost (2 people)</b><span class="cost">$3,610–$5,840</span></div>
+      <a class="detail-link" href="#dest-mauritius">See full details ↓</a>
+    </div>
+
+    <div class="card" data-dest="bangkok">
+      <div class="fav-row"><button type="button" class="fav-btn" data-fav="bangkok" title="Mark as favorite">☆ Favorite</button><button type="button" class="fav-btn visited-btn" data-visited="bangkok" title="Mark as visited">✓ Visited</button></div>
+      <span class="type">Megacity · street food &amp; temples</span>
+      <h2>Bangkok, Thailand</h2>
+      <div class="desc">Temples, floating markets, and some of the best-value street food anywhere — a long flight but a genuinely cheap destination once there.</div>
+      <div class="row"><b>Best time</b><span>Nov–Mar, coolest and driest</span></div>
+      <div class="row"><b>Trip length</b><span>5 nights</span></div>
+      <div class="row"><b>Est. cost (2 people)</b><span class="cost">$2,200–$3,050</span></div>
+      <a class="detail-link" href="#dest-bangkok">See full details ↓</a>
+    </div>
+
+    <div class="card" data-dest="vancouver">
+      <div class="fav-row"><button type="button" class="fav-btn" data-fav="vancouver" title="Mark as favorite">☆ Favorite</button><button type="button" class="fav-btn visited-btn" data-visited="vancouver" title="Mark as visited">✓ Visited</button></div>
+      <span class="type">Pacific Northwest · city &amp; nature</span>
+      <h2>Vancouver, Canada</h2>
+      <div class="desc">Stanley Park, Whistler day trips, and one of the shortest/cheapest international flights in this whole list.</div>
+      <div class="row"><b>Best time</b><span>Sept (mild, thin crowds, hotel rates drop)</span></div>
+      <div class="row"><b>Trip length</b><span>4 nights</span></div>
+      <div class="row"><b>Est. cost (2 people)</b><span class="cost">$1,230–$2,170</span></div>
+      <a class="detail-link" href="#dest-vancouver">See full details ↓</a>
+    </div>
+
+    <div class="card" data-dest="marrakesh">
+      <div class="fav-row"><button type="button" class="fav-btn" data-fav="marrakesh" title="Mark as favorite">☆ Favorite</button><button type="button" class="fav-btn visited-btn" data-visited="marrakesh" title="Mark as visited">✓ Visited</button></div>
+      <span class="type">North Africa · medina &amp; markets</span>
+      <h2>Marrakesh, Morocco</h2>
+      <div class="desc">Riads, souks, and Jemaa el-Fnaa square — an affordable, atmospheric city break with a desert day trip on the side.</div>
+      <div class="row"><b>Best time</b><span>Mar–May or Sept–Nov (summer is brutally hot)</span></div>
+      <div class="row"><b>Trip length</b><span>5 nights</span></div>
+      <div class="row"><b>Est. cost (2 people)</b><span class="cost">$1,500–$2,650</span></div>
+      <a class="detail-link" href="#dest-marrakesh">See full details ↓</a>
+    </div>
+
+    <div class="card" data-dest="dubai">
+      <div class="fav-row"><button type="button" class="fav-btn" data-fav="dubai" title="Mark as favorite">☆ Favorite</button><button type="button" class="fav-btn visited-btn" data-visited="dubai" title="Mark as visited">✓ Visited</button></div>
+      <span class="type">Modern metropolis · desert luxury</span>
+      <h2>Dubai, UAE</h2>
+      <div class="desc">Skyscrapers, desert safaris, and indoor everything — malls, ski slopes, aquariums — built for extreme heat half the year.</div>
+      <div class="row"><b>Best time</b><span>Dec–Mar (also the priciest/busiest window)</span></div>
+      <div class="row"><b>Trip length</b><span>5 nights</span></div>
+      <div class="row"><b>Est. cost (2 people)</b><span class="cost">$2,450–$4,100</span></div>
+      <a class="detail-link" href="#dest-dubai">See full details ↓</a>
+    </div>
+
+    <div class="card" data-dest="edinburgh">
+      <div class="fav-row"><button type="button" class="fav-btn" data-fav="edinburgh" title="Mark as favorite">☆ Favorite</button><button type="button" class="fav-btn visited-btn" data-visited="edinburgh" title="Mark as visited">✓ Visited</button></div>
+      <span class="type">Historic · festival city</span>
+      <h2>Edinburgh, Scotland</h2>
+      <div class="desc">Castle, Royal Mile, and Arthur's Seat — quiet most of the year, then the world's largest arts festival takes over every August.</div>
+      <div class="row"><b>Best time</b><span>Jun–Aug for weather (incl. the Fringe); Apr–May or Sept–Oct for value</span></div>
+      <div class="row"><b>Trip length</b><span>4 nights</span></div>
+      <div class="row"><b>Est. cost (2 people)</b><span class="cost">$1,170–$2,330</span></div>
+      <a class="detail-link" href="#dest-edinburgh">See full details ↓</a>
+    </div>
+
+    <div class="card placeholder">
+      <div><b>+ Add next destination</b>Tell me the destination and roughly when you're weighing it, and I'll research and add it here in the same format.</div>
+    </div>
+
+  </div>
+
+  <h2 class="section-title">Full destination details</h2>
+
+  <details class="dest" id="dest-sedona">
+    <summary>
+      <div class="s-left"><span class="flag">🏜️</span><span class="name">Sedona, AZ</span><span class="type">Desert hiking &amp; wellness</span></div>
+      <div style="display:flex; align-items:center; gap:10px;"><span class="refreshed">Refreshed Aug 7, 2026</span><button type="button" class="fav-btn-sm" data-fav="sedona" title="Favorite">☆</button><button type="button" class="fav-btn-sm visited-btn" data-visited="sedona" title="Visited">✓</button><span class="chev">▾</span></div>
+    </summary>
+    <div class="body">
+      <div class="dsec"><h4>Overview</h4><p>A red-rock desert town built around hiking, Jeep tours, art galleries, and wellness/spa culture. Compact enough for a long weekend, but rewards 3–4 nights if you want both the adrenaline (off-roading, hiking) and the slow side (spas, galleries).</p></div>
+
+      <div class="dgrid">
+        <div class="dsec"><h4>When to go</h4><p>Spring (Mar–May) and fall (Sept–Nov) are best — daily temps in the 60s–80s°F. Late April on a weekday or the last week of September tend to land near-perfect weather with manageable crowds. Spring is the busiest and priciest window; March alone averages ~$650/night for lodging. For budget travel, aim for January, February, or August, when hotel rates run 40–50% below spring peak — trade-off is colder (winter) or hot (summer, 90s+) weather.</p></div>
+        <div class="dsec"><h4>Getting there</h4><p>Sedona has no commercial airport. Fly nonstop EWR→Phoenix Sky Harbor (PHX) — about 5 hours, with Delta, American, United, Alaska, and JetBlue all flying the route. Round-trip fares run roughly $128–$370/person depending on season (cheapest month historically August). From PHX it's a ~2-hour drive north to Sedona; a rental car is effectively required.</p></div>
+      </div>
+      <div class="dgrid">
+        <div class="dsec"><h4>Where to stay</h4><p>Uptown Sedona — walkable to shops/restaurants, central to hiking trailheads, best for first-timers. West Sedona — more outdoor-access and spa options, less touristy. Oak Creek / Village of Oak Creek — quieter, scenic, still close to trails. Typical rates: 3-star ~$213/night, 4-star ~$278/night, 5-star/luxury ~$355–$990/night depending on season.</p></div>
+        <div class="dsec"><h4>Things to do</h4><ul class="plain">
+          <li>Pink Jeep off-road tours (Broken Arrow is the classic first-timer route; Vortex Sites tour covers the scenic/spiritual viewpoints)</li>
+          <li>Hiking — 100+ trails; Cathedral Rock and Devil's Bridge are the marquee routes</li>
+          <li>Oak Creek Canyon scenic drive, with stops at West Fork or Slide Rock</li>
+          <li>Chapel of the Holy Cross and Tlaquepaque Arts &amp; Shopping Village</li>
+          <li>Hot air balloon rides at sunrise over the red rocks</li>
+        </ul></div>
+      </div>
+
+      <div class="dsec"><h4>Good to know</h4><p>Trailhead parking fills up fast on spring/fall weekends — go early. Hiking Cathedral Rock and Devil's Bridge in mid-day summer heat is genuinely risky; carry more water than feels necessary.</p></div>
+
+      <div class="dsec">
+        <h4>Cost breakdown — 2 people, 4 nights</h4>
+        <table class="cost-table">
+          <tr><td>Airfare (PHX) + rental car, 4 days</td><td class="num">$520 – $1,080</td></tr>
+          <tr><td>Lodging, 4 nights (3–4★)</td><td class="num">$850 – $1,110</td></tr>
+          <tr><td>Activities (1 Pink Jeep tour + misc entries)</td><td class="num">$290 – $400</td></tr>
+          <tr class="total"><td>Total</td><td class="num">$1,660 – $2,590</td></tr>
+        </table>
+      </div>
+
+      <div class="callout"><span class="cot">🍽️ Foodie note</span>Dining is casual-touristy and moderately priced — a mid-tier sit-down dinner for two runs about <b>$60–$90</b>. Uptown has pricier options closer to $100–$130 for two with drinks.</div>
+
+      <div class="extend-box">
+        <div class="et-label"><b>🌙 One more night, for two</b><span>Flights are already paid for — this is just the room, car, and food</span></div>
+        <div class="amt">~$370 – $490</div>
+      </div>
+
+      <div class="refs" style="margin-top:16px;">
+        <h3>Sources — checked Aug 7, 2026</h3>
+        <ul>
+          <li><a href="https://www.sedona.net/best-time-to-visit" target="_blank">Sedona.net — best time to visit</a></li>
+          <li><a href="https://sedonabest.com/best-time-to-visit-sedona/" target="_blank">SedonaBest — month-by-month local's guide</a></li>
+          <li><a href="https://www.budgetyourtrip.com/hotels/united-states-of-america/sedona-5313667" target="_blank">BudgetYourTrip — Sedona hotel price data</a></li>
+          <li><a href="https://www.kayak.com/flight-routes/Newark-EWR/Arizona-USAZ" target="_blank">KAYAK — Newark ⇄ Arizona nonstop route pricing</a></li>
+          <li><a href="https://www.pinkadventuretours.com/things-to-do-in-sedona" target="_blank">Pink Adventure Tours — things to do in Sedona</a></li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <details class="dest" id="dest-iceland">
+    <summary>
+      <div class="s-left"><span class="flag">🌋</span><span class="name">Iceland</span><span class="type">Nature road trip</span></div>
+      <div style="display:flex; align-items:center; gap:10px;"><span class="refreshed">Refreshed Aug 7, 2026</span><button type="button" class="fav-btn-sm" data-fav="iceland" title="Favorite">☆</button><button type="button" class="fav-btn-sm visited-btn" data-visited="iceland" title="Visited">✓</button><span class="chev">▾</span></div>
+    </summary>
+    <div class="body">
+      <div class="dsec"><h4>Overview</h4><p>A self-drive nature trip built around waterfalls, geothermal hot springs, glaciers, and dramatic volcanic landscape. What you see changes a lot by season — this is really two different trips depending on whether you're chasing the northern lights or the midnight sun.</p></div>
+
+      <div class="dgrid">
+        <div class="dsec"><h4>When to go</h4><p><b>Northern lights:</b> September–April, with the longest, darkest nights Nov–Jan. September is the local favorite — dark skies are returning but roads and weather are still easy. 2026 has elevated solar activity, meaning better-than-usual aurora odds. <b>Midnight sun:</b> late May–early August, with nearly 24 hours of daylight around the summer solstice; July is the recommended pick for first-timers wanting full accessibility. Winter brings the lowest prices and crowds but limited daylight and tougher driving conditions.</p></div>
+        <div class="dsec"><h4>Getting there</h4><p>Nonstop EWR→Keflavik (KEF) on Icelandair (21 flights/week), United, or Delta — about 5–5.5 hours. Round-trip fares run roughly $330–$450+/person depending on season, with promotional fares as low as $331–$364 seen Feb–May.</p></div>
+      </div>
+      <div class="dgrid">
+        <div class="dsec"><h4>Where to stay</h4><p>Reykjavik — restaurants, nightlife, easiest home base if you're doing day tours rather than self-driving; upscale properties run ~$450/night. Golden Circle countryside hotels (Hotel Geysir, Hotel Gullfoss, Hotel Selfoss) — better if you're road-tripping, put you next to the sights each morning; 3-star ~$186/night, 4-star ~$255/night, 5-star ~$1,000+/night.</p></div>
+        <div class="dsec"><h4>Things to do</h4><ul class="plain">
+          <li>Golden Circle loop: Þingvellir National Park, Geysir/Strokkur geyser, Gullfoss waterfall</li>
+          <li>Fontana Geothermal Baths in Laugarvatn (or the Blue Lagoon near Keflavik)</li>
+          <li>South Coast waterfalls — Skógafoss and Seljalandsfoss</li>
+          <li>Glacier hikes or ice cave tours (winter season)</li>
+          <li>Northern lights tours or whale watching, depending on season</li>
+        </ul></div>
+      </div>
+
+      <div class="dsec"><h4>Good to know</h4><p>A rental car (often 4x4 in winter) is close to essential outside Reykjavik.</p></div>
+
+      <div class="dsec">
+        <h4>Cost breakdown — 2 people, 6 nights</h4>
+        <table class="cost-table">
+          <tr><td>Airfare (KEF) + rental car, 6 days</td><td class="num">$1,080 – $1,500</td></tr>
+          <tr><td>Lodging, 6 nights (Golden Circle 3–4★)</td><td class="num">$1,120 – $1,530</td></tr>
+          <tr><td>Activities (geothermal baths + 1 guided tour)</td><td class="num">$440 – $800</td></tr>
+          <tr class="total"><td>Total</td><td class="num">$2,640 – $3,830</td></tr>
+        </table>
+      </div>
+
+      <div class="callout"><span class="cot">🍽️ Foodie note — read this one</span>Iceland is one of the most expensive countries in the world to eat out. A mid-tier restaurant dinner for two runs <b>$80–$150</b>, and easily $200+ with wine or beer (alcohol is heavily taxed). Grocery-run self-catering — common practice even for well-off visitors — can cut daily food spend by half or more; budget $100–150/day for two either way, on top of the table above.</div>
+
+      <div class="extend-box">
+        <div class="et-label"><b>🌙 One more night, for two</b><span>Flights are already paid for — this is the room, car, and (pricey) food</span></div>
+        <div class="amt">~$375 – $535</div>
+      </div>
+
+      <div class="refs" style="margin-top:16px;">
+        <h3>Sources — checked Aug 7, 2026</h3>
+        <ul>
+          <li><a href="https://guidetoiceland.is/best-of-iceland/when-is-the-best-time-to-visit-iceland" target="_blank">Guide to Iceland — best time to visit</a></li>
+          <li><a href="https://guidetoiceland.is/the-northern-lights/the-northern-lights-aurora-borealis-in-iceland" target="_blank">Guide to Iceland — northern lights season</a></li>
+          <li><a href="https://escape.flights/nonstop-flights-newark-new-york-to-reykjavik-iceland-331-364-round-trip-february-may-icelandair/" target="_blank">Nonstop EWR–Reykjavik fare examples (Icelandair)</a></li>
+          <li><a href="https://beneathicelandskies.com/where-to-stay-on-the-golden-circle-iceland/" target="_blank">Beneath Icelandic Skies — where to stay on the Golden Circle</a></li>
+          <li><a href="https://adventures.is/blog/best-places-to-stay-on-icelands-golden-circle/" target="_blank">Adventures.is — best places to stay on the Golden Circle</a></li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <details class="dest" id="dest-charleston">
+    <summary>
+      <div class="s-left"><span class="flag">🌇</span><span class="name">Charleston, SC</span><span class="type">Historic · coastal &amp; food</span></div>
+      <div style="display:flex; align-items:center; gap:10px;"><span class="refreshed">Refreshed Aug 7, 2026</span><button type="button" class="fav-btn-sm" data-fav="charleston" title="Favorite">☆</button><button type="button" class="fav-btn-sm visited-btn" data-visited="charleston" title="Visited">✓</button><span class="chev">▾</span></div>
+    </summary>
+    <div class="body">
+      <div class="dsec"><h4>Overview</h4><p>A walkable historic city built around colonial architecture, Lowcountry food, and easy access to plantations and beaches. The most logistically simple trip in this set — direct flight, walkable core, no car strictly required.</p></div>
+
+      <div class="dgrid">
+        <div class="dsec"><h4>When to go</h4><p>April–May (spring, azaleas in bloom, mild) and September–November (fall, oyster season, thinner crowds) are the two sweet spots, with October generally considered the all-around best month. Cheapest hotel rates land in January, August, and February — about 43% below the priciest months. April, May, and October are the priciest stretches. Weekday arrivals (Tuesday especially) run cheaper than weekend check-ins.</p></div>
+        <div class="dsec"><h4>Getting there</h4><p>Nonstop EWR→Charleston (CHS) on United, Delta, JetBlue, or American — about 2h16m. Round-trip fares typically run $173–$322/person (average ~$269); January is the cheapest month to book, Monday the cheapest day to fly.</p></div>
+      </div>
+      <div class="dgrid">
+        <div class="dsec"><h4>Where to stay</h4><p>Historic District, near Waterfront Park / Rainbow Row / Marion Square — walkable to nearly everything, best pick for first-timers, roughly $232–$358/night. Staying a bit outside the core (West Ashley, Mount Pleasant) trades some walkability for meaningfully lower rates, roughly $150–$200/night.</p></div>
+        <div class="dsec"><h4>Things to do</h4><ul class="plain">
+          <li>Historic District walking or carriage tour, Rainbow Row, City Market</li>
+          <li>Boone Hall Plantation and Gardens</li>
+          <li>Fort Sumter boat tour</li>
+          <li>Lowcountry food tour (Charleston is consistently ranked among the best US food cities)</li>
+          <li>Folly Beach or Isle of Palms for a beach day — surfing, kayaking, paddleboarding</li>
+        </ul></div>
+      </div>
+
+      <div class="dsec"><h4>Good to know</h4><p>The Historic District is compact enough to skip a rental car entirely; add one only if you want to self-drive to Boone Hall or the beaches rather than booking a tour/rideshare (roughly $65–$70/day if you do).</p></div>
+
+      <div class="dsec">
+        <h4>Cost breakdown — 2 people, 3 nights</h4>
+        <table class="cost-table">
+          <tr><td>Airfare (CHS), no car needed</td><td class="num">$346 – $644</td></tr>
+          <tr><td>Lodging, 3 nights (Historic District)</td><td class="num">$696 – $900</td></tr>
+          <tr><td>Activities (food tour + Boone Hall + Fort Sumter)</td><td class="num">$260 – $320</td></tr>
+          <tr class="total"><td>Total</td><td class="num">$1,300 – $1,860</td></tr>
+        </table>
+      </div>
+
+      <div class="callout"><span class="cot">🍽️ Foodie note</span>Charleston is consistently ranked among the best food cities in the US — a mid-tier Lowcountry dinner for two runs about <b>$70–$100</b>, and the well-known tasting-menu spots can run $150–$200+ for two with wine.</div>
+
+      <div class="extend-box">
+        <div class="et-label"><b>🌙 One more night, for two</b><span>Flights are already paid for — this is just the room and food (no car needed)</span></div>
+        <div class="amt">~$310 – $420</div>
+      </div>
+
+      <div class="refs" style="margin-top:16px;">
+        <h3>Sources — checked Aug 7, 2026</h3>
+        <ul>
+          <li><a href="https://charlestonvisitor.com/best-time-to-visit-charleston/" target="_blank">CharlestonVisitor.com — best time to visit, month by month</a></li>
+          <li><a href="https://avantstay.com/blog/best-time-to-visit-charleston/" target="_blank">AvantStay — best time to visit Charleston</a></li>
+          <li><a href="https://www.farecompare.com/flights/Newark-EWR/Charleston-CHS/market.html" target="_blank">FareCompare — Newark ⇄ Charleston fares</a></li>
+          <li><a href="https://www.booking.com/district/us/charleston/historicdistrict.html" target="_blank">Booking.com — Historic District hotels</a></li>
+          <li><a href="https://oldsouthcarriage.com/blog/things-to-do-in-charleston-sc/" target="_blank">Old South Carriage — things to do in Charleston</a></li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <details class="dest" id="dest-tokyo">
+    <summary>
+      <div class="s-left"><span class="flag">🗼</span><span class="name">Tokyo, Japan</span><span class="type">Megacity · culture &amp; food</span></div>
+      <div style="display:flex; align-items:center; gap:10px;"><span class="refreshed">Refreshed Aug 7, 2026</span><button type="button" class="fav-btn-sm" data-fav="tokyo" title="Favorite">☆</button><button type="button" class="fav-btn-sm visited-btn" data-visited="tokyo" title="Visited">✓</button><span class="chev">▾</span></div>
+    </summary>
+    <div class="body">
+      <div class="dsec"><h4>Overview</h4><p>The biggest trip in this set — long flight, big city, and a wide range of experiences packed into distinct neighborhoods. Rewards a full week more than a long weekend given the ~14-hour flight each way.</p></div>
+
+      <div class="dgrid">
+        <div class="dsec"><h4>When to go</h4><p>Spring (Mar–May) and autumn (Oct–Nov) are both mild with clear skies. Cherry blossoms typically peak late March–early April — beautiful, but the single most crowded and expensive window of the year. Autumn leaves (koyo) peak late October through early December. For similar weather without the premium, aim for May after Golden Week or mid-to-late November.</p></div>
+        <div class="dsec"><h4>Getting there</h4><p>Nonstop EWR/JFK→Narita (NRT) or Haneda (HND) on United, ANA, or Japan Airlines — about 14 hours. Round-trip fares swing widely with season: cheapest nonstop options found around $813–$900/person off-peak, climbing well past $1,200–$1,400/person during cherry blossom season or if booked late. Book early, especially for spring travel.</p></div>
+      </div>
+      <div class="dgrid">
+        <div class="dsec"><h4>Where to stay</h4><p>Shinjuku or Shibuya — best all-around base for first-timers, major train hubs, close to shopping/dining/nightlife. Asakusa — more traditional, quieter, and noticeably cheaper. Ginza — upscale, but runs 30–40% higher than Asakusa or Ikebukuro for a comparable room. Typical rates: budget/business hotels ~$54–$100/night, 3-star ~$126/night, 4-star ~$217/night, 5-star ~$391/night.</p></div>
+        <div class="dsec"><h4>Things to do</h4><ul class="plain">
+          <li>Shibuya Scramble Crossing and Shibuya nightlife/shopping</li>
+          <li>Senso-ji Temple in Asakusa, Tokyo's oldest temple</li>
+          <li>Tokyo Metropolitan Government Building — free observation deck city view</li>
+          <li>Omoide Yokocho izakaya alley (Shinjuku) and Akihabara electronics/anime district</li>
+          <li>Day trips to Nikko, Kamakura, or Hakone/Mt. Fuji</li>
+        </ul></div>
+      </div>
+
+      <div class="dsec"><h4>Good to know</h4><p>Plan around 1–3 neighborhoods per day rather than crisscrossing the city — Tokyo rewards depth over ground covered.</p></div>
+
+      <div class="dsec">
+        <h4>Cost breakdown — 2 people, 6 nights</h4>
+        <table class="cost-table">
+          <tr><td>Airfare (NRT/HND) + 7-day rail/subway pass</td><td class="num">$1,690 – $2,900</td></tr>
+          <tr><td>Lodging, 6 nights (3–4★)</td><td class="num">$760 – $1,300</td></tr>
+          <tr><td>Activities (1 day trip + observation deck/misc)</td><td class="num">$180 – $360</td></tr>
+          <tr class="total"><td>Total</td><td class="num">$2,620 – $4,560</td></tr>
+        </table>
+      </div>
+
+      <div class="callout"><span class="cot">🍽️ Foodie note</span>Tokyo has an unusually wide food range: conbini and ramen-shop meals run $8–$15/person, but a proper mid-tier sit-down dinner for two runs about <b>$60–$100</b>, and an izakaya crawl (several small plates + drinks) can hit $80–$120 for two.</div>
+
+      <div class="extend-box">
+        <div class="et-label"><b>🌙 One more night, for two</b><span>Flights are already paid for — this is the room, food, and local transit</span></div>
+        <div class="amt">~$200 – $335</div>
+      </div>
+
+      <div class="refs" style="margin-top:16px;">
+        <h3>Sources — checked Aug 7, 2026</h3>
+        <ul>
+          <li><a href="https://www.hilton.com/en/travel/articles/best-time-to-visit-tokyo/" target="_blank">Hilton — best time to visit Tokyo</a></li>
+          <li><a href="https://www.tokyotourism.org/best-time-to-visit-tokyo/" target="_blank">Tokyo Tourism — month-by-month guide</a></li>
+          <li><a href="https://www.kayak.com/flight-routes/Newark-EWR/Tokyo-TYO" target="_blank">KAYAK — Newark ⇄ Tokyo route pricing</a></li>
+          <li><a href="https://www.tokyotourism.org/where-to-stay-in-tokyo/" target="_blank">Tokyo Tourism — where to stay, best areas &amp; hotel guide</a></li>
+          <li><a href="https://www.bontraveler.com/the-first-timers-guide-to-tokyo/" target="_blank">Bon Traveler — first-timer's guide to Tokyo</a></li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <details class="dest" id="dest-alaska">
+    <summary>
+      <div class="s-left"><span class="flag">🐋</span><span class="name">Alaska</span><span class="type">Wildlife · cruise or land tour</span></div>
+      <div style="display:flex; align-items:center; gap:10px;"><span class="refreshed">Refreshed Aug 7, 2026</span><button type="button" class="fav-btn-sm" data-fav="alaska" title="Favorite">☆</button><button type="button" class="fav-btn-sm visited-btn" data-visited="alaska" title="Visited">✓</button><span class="chev">▾</span></div>
+    </summary>
+    <div class="body">
+      <div class="dsec"><h4>Overview</h4><p>Alaska splits cleanly into two very different trips: a round-trip <b>cruise</b> through the Inside Passage (glaciers and ports of call, no driving, all-inclusive-ish), or a <b>land tour</b> based around Anchorage and Denali National Park (more active, more wildlife-focused, requires a rental car or organized tour).</p></div>
+
+      <div class="dgrid">
+        <div class="dsec"><h4>When to go</h4><p>Late May through July is peak season — warmest temps, longest daylight (17–19 hours in June/July), and the best wildlife viewing, but also the most expensive (7-night cruises often exceed $1,300+ just for the cruise fare in July). May and early September are shoulder season: 30–50% cheaper, fewer crowds, still good glacier and wildlife viewing, with the trade-off of cooler weather and snow still visible on the peaks in May.</p></div>
+        <div class="dsec"><h4>Getting there</h4><p><b>Cruise:</b> round-trip sailings depart Seattle or Vancouver. Nonstop EWR→Seattle runs ~$164–$330/person round trip (United, Alaska Airlines, Delta all fly it). <b>Land tour:</b> nonstop EWR→Anchorage (ANC) on United or Alaska Airlines, ~$300–$780/person round trip, averaging $525–$656; September and February are historically the cheapest months to book.</p></div>
+      </div>
+      <div class="dgrid">
+        <div class="dsec"><h4>Where to stay / cruise cost</h4><p><b>Cruise:</b> a 7-night Inside Passage balcony cabin runs roughly $499/person (deep shoulder-season base fare) up to $1,720–$2,435/person for a typical May–June sailing, and $2,500+/person at July peak. All-in with flights, excursions, and gratuities, budget $2,500–$4,000/person for a mid-range shoulder-season cruise. <b>Land tour:</b> lodges in Anchorage, Talkeetna, and at the Denali park entrance — no single reliable price index found; plan on roughly $150–$280/night for a comfortable mid-range property, higher near the park entrance in peak summer.</p></div>
+        <div class="dsec"><h4>Things to do</h4><ul class="plain">
+          <li><b>Cruise:</b> glacier viewing (Hubbard Glacier, Glacier Bay), whale watching, port stops in Juneau, Skagway, and Ketchikan</li>
+          <li><b>Land:</b> Denali flightseeing tours (from ~$348/adult), Denali park bus tours for wildlife viewing ("Alaska's Big 5": bears, moose, caribou, wolves, dall sheep)</li>
+          <li>Glacial river rafting (Talkeetna River — bears, eagles, foxes along the banks)</li>
+          <li>Alaska Railroad scenic routes between Anchorage, Talkeetna, and Denali</li>
+        </ul></div>
+      </div>
+
+      <div class="dsec"><h4>Good to know</h4><p>For the land route, Denali itself has very limited lodging right at the park entrance, so book that leg early for summer dates.</p></div>
+
+      <div class="dsec">
+        <h4>Cost breakdown — 2 people, 7 nights, shoulder season</h4>
+        <table class="cost-table">
+          <tr><td colspan="2" style="padding-top:10px; font-weight:700; font-size:.78rem; text-transform:uppercase; letter-spacing:.03em; color:var(--muted); border-bottom:none;">Cruise option</td></tr>
+          <tr><td>Airfare to Seattle</td><td class="num">$330 – $660</td></tr>
+          <tr><td>Cruise fare (7 nights, balcony)</td><td class="num">$3,440 – $4,870</td></tr>
+          <tr><td>Shore excursions (2–3 stops)</td><td class="num">$600 – $1,200</td></tr>
+          <tr><td>Gratuities (~$16–20/day/person)</td><td class="num">$225 – $280</td></tr>
+          <tr class="total"><td>Cruise total</td><td class="num">$4,600 – $7,010</td></tr>
+          <tr><td colspan="2" style="padding-top:14px; font-weight:700; font-size:.78rem; text-transform:uppercase; letter-spacing:.03em; color:var(--muted); border-bottom:none;">Land tour option</td></tr>
+          <tr><td>Airfare (ANC) + rental car, 7 days</td><td class="num">$1,090 – $2,260</td></tr>
+          <tr><td>Lodging, 7 nights (Anchorage/Denali)</td><td class="num">$1,050 – $1,960</td></tr>
+          <tr><td>Activities (flightseeing + park bus tour)</td><td class="num">$800 – $900</td></tr>
+          <tr class="total"><td>Land total</td><td class="num">$2,940 – $5,120</td></tr>
+        </table>
+      </div>
+
+      <div class="callout"><span class="cot">🍽️ Foodie note</span>Cruise dining is mostly prepaid in the fare (specialty restaurants cost extra, ~$30–50/person). On land, expect resort-town pricing near Denali — a mid-tier dinner for two runs about <b>$90–$130</b>; Anchorage itself has more normal city pricing.</div>
+
+      <div class="extend-box">
+        <div class="et-label"><b>🌙 One more night, for two (land tour only)</b><span>Cruises are sold as a fixed itinerary — there's no simple "add a night." For the land route, flights are already paid for either way.</span></div>
+        <div class="amt">~$310 – $510</div>
+      </div>
+
+      <div class="refs" style="margin-top:16px;">
+        <h3>Sources — checked Aug 7, 2026</h3>
+        <ul>
+          <li><a href="https://www.cruisecritic.com/articles/the-best-time-to-cruise-alaska-a-month-by-month-guide" target="_blank">Cruise Critic — best time to cruise Alaska, month by month</a></li>
+          <li><a href="https://www.cruisebooking.com/articles/alaska/how-much-does-alaskan-cruise-cost" target="_blank">CruiseBooking.com — Alaska cruise cost breakdown, 2026</a></li>
+          <li><a href="https://www.tripadvisor.com/Cruises-g28923-a_dp.60878-Cruises_from-Seattle-To-Alaska" target="_blank">Tripadvisor — Alaska cruises from Seattle</a></li>
+          <li><a href="https://www.alaska.org/destination/denali-national-park/things-to-do" target="_blank">Alaska.org — things to do in Denali National Park</a></li>
+          <li><a href="https://www.cheapflights.com/flights-to-anchorage/newark/" target="_blank">Cheapflights — Newark → Anchorage fares</a></li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <details class="dest" id="dest-australia">
+    <summary>
+      <div class="s-left"><span class="flag">🏝️</span><span class="name">Australia</span><span class="type">Long-haul · city &amp; reef</span></div>
+      <div style="display:flex; align-items:center; gap:10px;"><span class="refreshed">Refreshed Aug 7, 2026</span><button type="button" class="fav-btn-sm" data-fav="australia" title="Favorite">☆</button><button type="button" class="fav-btn-sm visited-btn" data-visited="australia" title="Visited">✓</button><span class="chev">▾</span></div>
+    </summary>
+    <div class="body">
+      <div class="dsec"><h4>Overview</h4><p>Given the flight time (roughly 20+ hours total with a connection), Australia is a trip worth stretching out rather than doing as a quick hit — most itineraries pair Sydney's city highlights with a few days at the Great Barrier Reef out of Cairns.</p></div>
+
+      <div class="dgrid">
+        <div class="dsec"><h4>When to go</h4><p>September–November (spring) and March–May (autumn) are the sweet spots — mild temps (68–82°F), blooming gardens, and lower airfares than peak season. December–February is Sydney's summer and also its peak tourist season (Southern Hemisphere summer draws Northern Hemisphere winter escapees), driving up prices. June–August is the cheapest and least crowded window in Sydney (temps 46–63°F) but is also dry season up north — good timing if the Reef and Outback matter more than Sydney beach weather.</p></div>
+        <div class="dsec"><h4>Getting there</h4><p>Nonstop JFK→Sydney (SYD) on Delta or Qantas, roughly 20 hours. Round-trip fares run about $850–$1,390/person, with February historically the cheapest month to book (~$1,183 average).</p></div>
+      </div>
+      <div class="dgrid">
+        <div class="dsec"><h4>Where to stay</h4><p>Sydney CBD / Circular Quay — walking distance to the Opera House, Harbour Bridge, and The Rocks. 4-star hotels average roughly $130–$210/night depending on source and season, with July the cheapest month (~$159/night average).</p></div>
+        <div class="dsec"><h4>Things to do</h4><ul class="plain">
+          <li>Sydney Opera House and Harbour Bridge; The Rocks historic quarter</li>
+          <li>Bondi Beach and the coastal walk to Coogee</li>
+          <li>Fly to Cairns for the Great Barrier Reef — diving or snorkeling day trips</li>
+          <li>Daintree Rainforest day trip from Cairns</li>
+          <li>Blue Mountains day trip from Sydney</li>
+        </ul></div>
+      </div>
+
+      <div class="dsec"><h4>Good to know</h4><p>Sydney and Cairns are ~3 hours apart by domestic flight, not drivable in a weekend-trip sense — that extra flight leg is folded into the transportation line below.</p></div>
+
+      <div class="dsec">
+        <h4>Cost breakdown — 2 people, 10 nights</h4>
+        <table class="cost-table">
+          <tr><td>Int'l airfare (SYD) + domestic flight to Cairns</td><td class="num">$2,000 – $3,280</td></tr>
+          <tr><td>Lodging, 10 nights (Sydney + Cairns)</td><td class="num">$1,300 – $2,100</td></tr>
+          <tr><td>Activities (Reef day tour + Blue Mountains)</td><td class="num">$460 – $800</td></tr>
+          <tr class="total"><td>Total</td><td class="num">$3,760 – $6,180</td></tr>
+        </table>
+      </div>
+
+      <div class="callout"><span class="cot">🍽️ Foodie note</span>Sydney dining runs close to major-US-city prices — a mid-tier dinner for two is about <b>$80–$120</b>. Cairns and the Reef towns are noticeably cheaper.</div>
+
+      <div class="extend-box">
+        <div class="et-label"><b>🌙 One more night in Sydney, for two</b><span>International flights are already paid for — this is just the room and food</span></div>
+        <div class="amt">~$220 – $340</div>
+      </div>
+
+      <div class="refs" style="margin-top:16px;">
+        <h3>Sources — checked Aug 7, 2026</h3>
+        <ul>
+          <li><a href="https://travel.usnews.com/Sydney_Australia/When_To_Visit/" target="_blank">U.S. News Travel — best time to visit Sydney</a></li>
+          <li><a href="https://www.kayak.com/flight-routes/New-York-John-F-Kennedy-Intl-JFK/Sydney-Kingsford-Smith-SYD" target="_blank">KAYAK — JFK ⇄ Sydney nonstop route pricing</a></li>
+          <li><a href="https://www.budgetyourtrip.com/hotels/australia/sydney-2147714" target="_blank">BudgetYourTrip — Sydney hotel price data</a></li>
+          <li><a href="https://www.australia.com/en-us/trips-and-itineraries/sydney-and-surrounds/australia-on-a-budget-in-10-days.html" target="_blank">Australia.com — Sydney to Great Barrier Reef itinerary</a></li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <details class="dest" id="dest-safari">
+    <summary>
+      <div class="s-left"><span class="flag">🦁</span><span class="name">African Safari (Kenya / Tanzania)</span><span class="type">Wildlife · safari</span></div>
+      <div style="display:flex; align-items:center; gap:10px;"><span class="refreshed">Refreshed Aug 7, 2026</span><button type="button" class="fav-btn-sm" data-fav="safari" title="Favorite">☆</button><button type="button" class="fav-btn-sm visited-btn" data-visited="safari" title="Visited">✓</button><span class="chev">▾</span></div>
+    </summary>
+    <div class="body">
+      <div class="dsec"><h4>Overview</h4><p>Kenya and Tanzania are the classic choice for the Great Migration; South Africa is generally considered the easiest first-safari destination logistically. This entry focuses on Kenya/Tanzania. Cost varies more here than any other destination in this list — budget camping safaris and ultra-luxury lodge safaris can differ by 5–10x.</p></div>
+
+      <div class="dgrid">
+        <div class="dsec"><h4>When to go</h4><p>Dry season (June–October) is best overall for wildlife viewing in both countries, since animals cluster around water sources. The Great Migration's river crossings in the Masai Mara peak July–October. Tanzania has a second good window, January–March, for the southern Serengeti calving season — dramatic predator action as wildebeest, zebra, and gazelle give birth on the plains.</p></div>
+        <div class="dsec"><h4>Getting there</h4><p>Kenya Airways flies the only nonstop JFK→Nairobi route, daily, from roughly $920/person round trip. Tanzania and Johannesburg routings typically involve a connection; Newark/JFK→Johannesburg one-way fares range $550–$1,775 depending on season and airline (United, Ethiopian Airlines).</p></div>
+      </div>
+      <div class="dgrid">
+        <div class="dsec"><h4>Where to stay / package cost</h4><p>Safari pricing is almost always quoted as an all-inclusive per-person-per-night package (lodging + meals + game drives + park fees): <b>budget camping</b> ~$1,800–$3,500/person for 7 days; <b>mid-range lodge</b> ~$2,800–$4,900/person for 7 days; <b>luxury</b> ~$5,500–$10,500+/person for 7 days. A combined Kenya (Masai Mara) + Tanzania (Serengeti) budget-camping week can run as low as $1,400–$2,100/person including transport and park fees.</p></div>
+        <div class="dsec"><h4>Things to do</h4><ul class="plain">
+          <li>Game drives for the Big Five (lion, elephant, leopard, rhino, buffalo)</li>
+          <li>Great Migration river crossings (Masai Mara, Jul–Oct) or calving season (southern Serengeti, Jan–Feb)</li>
+          <li>Guided walking safaris (e.g., Naabi Hill in the Serengeti)</li>
+          <li>Hot air balloon rides over the Serengeti or Masai Mara at sunrise</li>
+          <li>Ngorongoro Crater day trip; Olduvai Gorge; Maasai village visits</li>
+        </ul></div>
+      </div>
+
+      <div class="dsec"><h4>Good to know</h4><p>Book through a reputable local or specialist operator; the wide price spread reflects real differences in camp exclusivity and guiding quality, not just marketing.</p></div>
+
+      <div class="dsec">
+        <h4>Cost breakdown — 2 people, 7 nights, mid-range tier</h4>
+        <table class="cost-table">
+          <tr><td>Airfare (Nairobi)</td><td class="num">$1,840 – $3,550</td></tr>
+          <tr><td>All-inclusive lodge package (lodging + meals + game drives + park fees)</td><td class="num">$4,900 – $8,400</td></tr>
+          <tr><td>Tips, visas &amp; travel insurance</td><td class="num">$800 – $1,200</td></tr>
+          <tr class="total"><td>Total</td><td class="num">$7,540 – $13,150</td></tr>
+        </table>
+        <p style="font-size:.78rem; color:var(--muted); margin-top:6px;">Budget-camping tier runs roughly half this; luxury lodges roughly double it or more.</p>
+      </div>
+
+      <div class="callout"><span class="cot">🍽️ Foodie note</span>Unlike every other destination here, food is already built into the package price — three meals a day (often quite good) are included at nearly all safari lodges and camps, so there's no separate restaurant budget to plan for.</div>
+
+      <div class="extend-box">
+        <div class="et-label"><b>🌙 One more night, for two</b><span>Lodges are all-inclusive, so an extra night is simply the nightly package rate — no separate food math needed</span></div>
+        <div class="amt">~$700 – $1,200</div>
+      </div>
+
+      <div class="refs" style="margin-top:16px;">
+        <h3>Sources — checked Aug 7, 2026</h3>
+        <ul>
+          <li><a href="https://www.go2africa.com/africa-safari-guide/when-to-go" target="_blank">Go2Africa — best time for an African safari</a></li>
+          <li><a href="https://www.privatetourscapetown.com/blog/how-much-does-tanzania-safari-cost" target="_blank">Private Tours Cape Town — Tanzania safari cost breakdown</a></li>
+          <li><a href="https://ellamckendrick.com/kenya-safari-cost/" target="_blank">Ella McKendrick — Kenya safari cost, 2026</a></li>
+          <li><a href="https://www.google.com/travel/flights/flights-from-newark-to-nairobi.html" target="_blank">Google Flights — Newark ⇄ Nairobi route</a></li>
+          <li><a href="https://www.tanzaniaserengetisafaris.com/activities-in-serengeti-national-park/" target="_blank">Tanzania Serengeti Safaris — activities in Serengeti National Park</a></li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <details class="dest" id="dest-prague">
+    <summary>
+      <div class="s-left"><span class="flag">🏰</span><span class="name">Prague, Czech Republic</span><span class="type">Old-World city break</span></div>
+      <div style="display:flex; align-items:center; gap:10px;"><span class="refreshed">Refreshed Aug 7, 2026</span><button type="button" class="fav-btn-sm" data-fav="prague" title="Favorite">☆</button><button type="button" class="fav-btn-sm visited-btn" data-visited="prague" title="Visited">✓</button><span class="chev">▾</span></div>
+    </summary>
+    <div class="body">
+      <div class="dsec"><h4>Overview</h4><p>A compact, walkable Old-World capital — Gothic and Baroque architecture, a famous bridge, and (in season) some of Europe's best Christmas markets. The most affordable international destination in this whole list.</p></div>
+
+      <div class="dgrid">
+        <div class="dsec"><h4>When to go</h4><p>April or October offer the best balance of pleasant weather and thin crowds. Late November through mid-December is prime time for the Christmas markets — magical but cold (highs around 3°C/37°F) and increasingly crowded as December progresses; December overall is the single busiest month of the year in Prague, busier even than July/August. Visiting earlier in the market season (or on a weekday evening) trades some crowd for the same atmosphere.</p></div>
+        <div class="dsec"><h4>Getting there</h4><p>Delta operates roughly 7 direct JFK→Prague (PRG) flights per week seasonally. Round-trip fares typically run $451–$650+/person; September and October are the best months to book, averaging around $639 round trip.</p></div>
+      </div>
+      <div class="dgrid">
+        <div class="dsec"><h4>Where to stay</h4><p>Old Town (Staré Město) is the natural base — walking distance to nearly everything. Typical rates run roughly $100–$165/night for a solid mid-range 3-star, with budget hostel-style rooms from ~$42/night and upscale options up to ~$200+/night. Tuesday is consistently the cheapest night to book; Saturday the most expensive.</p></div>
+        <div class="dsec"><h4>Things to do</h4><ul class="plain">
+          <li>Old Town Square and the Astronomical Clock (Prague Orloj)</li>
+          <li>Charles Bridge, crossing into the Malá Strana district</li>
+          <li>Prague Castle and St. Vitus Cathedral</li>
+          <li>Petřín Lookout Tower for a city panorama</li>
+          <li>Christmas markets (late Nov–early Jan, if visiting in season)</li>
+        </ul></div>
+      </div>
+
+      <div class="dsec"><h4>Good to know</h4><p>Prague is compact enough to see on foot — no rental car needed, and it pairs easily with Vienna or Budapest by train if a longer Central Europe trip is ever on the table.</p></div>
+
+      <div class="dsec">
+        <h4>Cost breakdown — 2 people, 4 nights</h4>
+        <table class="cost-table">
+          <tr><td>Airfare (PRG), no car needed</td><td class="num">$900 – $1,300</td></tr>
+          <tr><td>Lodging, 4 nights (Old Town, mid-range)</td><td class="num">$400 – $660</td></tr>
+          <tr><td>Activities (Castle/St. Vitus + walking tour)</td><td class="num">$70 – $130</td></tr>
+          <tr class="total"><td>Total</td><td class="num">$1,370 – $2,090</td></tr>
+        </table>
+      </div>
+
+      <div class="callout"><span class="cot">🍽️ Foodie note</span>The opposite problem from Iceland — Prague is a genuine bargain. A mid-tier sit-down dinner for two runs about <b>$30–$50</b>, and beer is famously cheap ($2–3/pint).</div>
+
+      <div class="extend-box">
+        <div class="et-label"><b>🌙 One more night, for two — cheapest in this whole list</b><span>Flights are already paid for — this is just the room and (very affordable) food</span></div>
+        <div class="amt">~$140 – $235</div>
+      </div>
+
+      <div class="refs" style="margin-top:16px;">
+        <h3>Sources — checked Aug 7, 2026</h3>
+        <ul>
+          <li><a href="https://www.realpragueguides.com/blog/when-is-the-best-time-to-visit-prague-month-by-month-guide" target="_blank">Real Prague Guides — best time to visit, month by month</a></li>
+          <li><a href="https://praguetouristinformation.com/en/sightseeing/prague-christmas-markets" target="_blank">Prague Tourist Information — Christmas markets</a></li>
+          <li><a href="https://www.kayak.com/flight-routes/New-York-NYC/Vaclav-Havel-Prague-PRG" target="_blank">KAYAK — New York ⇄ Prague route pricing</a></li>
+          <li><a href="https://praguetouristinformation.com/en/hotel/old-town" target="_blank">Prague Tourist Information — Old Town hotels by price range</a></li>
+          <li><a href="https://www.viewfromprague.com/attractions-in-old-town-prague/" target="_blank">View from Prague — Old Town attractions, local's guide</a></li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <details class="dest" id="dest-costarica">
+    <summary>
+      <div class="s-left"><span class="flag">🌋</span><span class="name">Costa Rica</span><span class="type">Rainforest · adventure &amp; beach</span></div>
+      <div style="display:flex; align-items:center; gap:10px;"><span class="refreshed">Refreshed Aug 7, 2026</span><button type="button" class="fav-btn-sm" data-fav="costarica" title="Favorite">☆</button><button type="button" class="fav-btn-sm visited-btn" data-visited="costarica" title="Visited">✓</button><span class="chev">▾</span></div>
+    </summary>
+    <div class="body">
+      <div class="dsec"><h4>Overview</h4><p>A two-region road trip: volcano, hot springs, and zip-lines around Arenal, then wildlife and beach around Manuel Antonio. A rental car (or private transfers) ties the two together.</p></div>
+
+      <div class="dgrid">
+        <div class="dsec"><h4>When to go</h4><p>Dry season (roughly December–April) is the classic recommendation for reliable weather. Locals often point to June–August instead — mornings stay clear for volcano views, afternoon showers cool things down, and it avoids the peak-season crowds and prices. Green season (May–November) has the lowest rates overall, aside from a July travel spike.</p></div>
+        <div class="dsec"><h4>Getting there</h4><p>Nonstop EWR→San José (SJO) or Liberia (LIR), about 5h20m. Round-trip fares run roughly $320–$744/person depending on airport, season, and carrier (Arajet is the budget option). A rental car is worth it for covering both regions.</p></div>
+      </div>
+      <div class="dgrid">
+        <div class="dsec"><h4>Where to stay</h4><p><b>Arenal:</b> Tabacon Grand Spa Thermal Resort (from ~$394/night) and Arenal Kioro (~$334/night) are the marquee volcano-view luxury picks; more moderate options exist around La Fortuna town. <b>Manuel Antonio:</b> Arenas del Mar is the standout beachfront luxury property ($700–1,900/night); staying in nearby Quepos is meaningfully cheaper, trading beachfront access for a short drive.</p></div>
+        <div class="dsec"><h4>Things to do</h4><ul class="plain">
+          <li>Arenal hanging bridges and volcano hikes; natural hot springs</li>
+          <li>Zip-lining (50 mph canopy lines) and La Fortuna waterfall</li>
+          <li>Manuel Antonio wildlife hikes — sloths, monkeys — inside the national park</li>
+          <li>Sea kayaking, snorkeling, and mangrove boat tours near Manuel Antonio</li>
+        </ul></div>
+      </div>
+
+      <div class="dsec"><h4>Good to know</h4><p>Roads between regions can be rough and mountainous — budget more driving time than the map distance suggests, and confirm your rental car is comfortable on gravel/dirt stretches.</p></div>
+
+      <div class="dsec">
+        <h4>Cost breakdown — 2 people, 7 nights</h4>
+        <table class="cost-table">
+          <tr><td>Airfare (SJO/LIR) + rental car, 7 days</td><td class="num">$990 – $1,980</td></tr>
+          <tr><td>Lodging, 7 nights (Arenal + Manuel Antonio, mid-range)</td><td class="num">$1,540 – $2,450</td></tr>
+          <tr><td>Activities (zip-line, hot springs, wildlife tours)</td><td class="num">$400 – $700</td></tr>
+          <tr class="total"><td>Total</td><td class="num">$2,930 – $5,130</td></tr>
+        </table>
+      </div>
+
+      <div class="callout"><span class="cot">🍽️ Foodie note</span>Local "soda" restaurants (casados, rice-and-beans plates) run $8–15 for two; a mid-tier sit-down dinner for two is about <b>$40–$60</b>, climbing to $70–$90 at touristy resort restaurants.</div>
+
+      <div class="extend-box">
+        <div class="et-label"><b>🌙 One more night, for two</b><span>Flights are already paid for — this is the room, car, and food</span></div>
+        <div class="amt">~$350 – $480</div>
+      </div>
+
+      <div class="refs" style="margin-top:16px;">
+        <h3>Sources — checked Aug 7, 2026</h3>
+        <ul>
+          <li><a href="https://www.twoweeksincostarica.com/manuel-antonio-hotel-guide/" target="_blank">Two Weeks in Costa Rica — Manuel Antonio hotel guide</a></li>
+          <li><a href="https://www.thelatinamericatravelcompany.com/destinations/costa-rica/places-to-visit/arenal/" target="_blank">Latin America Travel Co. — when to visit Arenal</a></li>
+          <li><a href="https://www.kayak.com/flight-routes/Newark-EWR/San-Jose-Juan-Santamaria-Intl-SJO" target="_blank">KAYAK — Newark ⇄ San José route pricing</a></li>
+          <li><a href="https://thingstodoincostarica.com/" target="_blank">Things To Do In Costa Rica — attractions guide</a></li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <details class="dest" id="dest-galapagos">
+    <summary>
+      <div class="s-left"><span class="flag">🐢</span><span class="name">Galápagos Islands</span><span class="type">Wildlife · islands</span></div>
+      <div style="display:flex; align-items:center; gap:10px;"><span class="refreshed">Refreshed Aug 7, 2026</span><button type="button" class="fav-btn-sm" data-fav="galapagos" title="Favorite">☆</button><button type="button" class="fav-btn-sm visited-btn" data-visited="galapagos" title="Visited">✓</button><span class="chev">▾</span></div>
+    </summary>
+    <div class="body">
+      <div class="dsec"><h4>Overview</h4><p>Like Alaska, this splits into two different trips: <b>land-based</b> island-hopping (cheaper, no seasickness risk, covers Santa Cruz/San Cristóbal/Isabela) or a <b>small-ship cruise</b> (pricier, but reaches the ~70% of visitor sites only accessible by boat).</p></div>
+
+      <div class="dgrid">
+        <div class="dsec"><h4>When to go</h4><p>Genuinely a year-round destination. December–May is warm and wet with calmer seas — best for snorkeling and family travel. June–November is cooler and dry with rougher seas but the most dramatic wildlife activity, especially seabirds and marine life.</p></div>
+        <div class="dsec"><h4>Getting there</h4><p>Fly nonstop or 1-stop EWR/JFK→Quito (UIO), then a connecting flight to the islands (Baltra or San Cristóbal). Recent round-trip fares for the full Newark-to-Galápagos journey range $805–$1,161/person.</p></div>
+      </div>
+      <div class="dgrid">
+        <div class="dsec"><h4>Where to stay / package cost</h4><p><b>Land tour:</b> modest hotels plus day tours and inter-island ferries typically bundle into $1,500–$2,500/person for a week. <b>Cruise:</b> budget-end ships run from ~$450/night, pushing a week-long cruise to $3,000+/person before flights — not dramatically more than land, but a real step up.</p></div>
+        <div class="dsec"><h4>Things to do</h4><ul class="plain">
+          <li>Giant tortoise reserves (Santa Cruz highlands)</li>
+          <li>Snorkeling with sea lions, penguins, and marine iguanas</li>
+          <li>Volcanic landscapes on Isabela; historic sites on Floreana</li>
+          <li>Cruise-only remote visitor sites, generally the best wildlife density in the archipelago</li>
+        </ul></div>
+      </div>
+
+      <div class="dsec"><h4>Good to know</h4><p>The Galápagos National Park entry fee (~$200/person, cash only on arrival) and the $20 transit card are mandatory and separate from any tour/cruise price — budget an extra ~$220/person on top of the figures below.</p></div>
+
+      <div class="dsec">
+        <h4>Cost breakdown — 2 people, 7 nights</h4>
+        <table class="cost-table">
+          <tr><td colspan="2" style="padding-top:10px; font-weight:700; font-size:.78rem; text-transform:uppercase; letter-spacing:.03em; color:var(--muted); border-bottom:none;">Land-based option</td></tr>
+          <tr><td>Airfare (Newark → Galápagos, incl. connection)</td><td class="num">$1,610 – $2,320</td></tr>
+          <tr><td>Land package (hotels + day tours + ferries)</td><td class="num">$3,000 – $5,000</td></tr>
+          <tr class="total"><td>Land total</td><td class="num">$4,610 – $7,320</td></tr>
+          <tr><td colspan="2" style="padding-top:14px; font-weight:700; font-size:.78rem; text-transform:uppercase; letter-spacing:.03em; color:var(--muted); border-bottom:none;">Small-ship cruise option</td></tr>
+          <tr><td>Airfare (Newark → Galápagos, incl. connection)</td><td class="num">$1,610 – $2,320</td></tr>
+          <tr><td>Cruise package (7 nights, budget–mid tier)</td><td class="num">$6,000 – $10,000</td></tr>
+          <tr class="total"><td>Cruise total</td><td class="num">$7,610 – $12,320+</td></tr>
+        </table>
+        <p style="font-size:.78rem; color:var(--muted); margin-top:6px;">Add ~$220/person for mandatory park entry + transit card either way.</p>
+      </div>
+
+      <div class="callout"><span class="cot">🍽️ Foodie note</span>Cruises include all meals in the fare. On land, dining is limited and somewhat touristy given the remote setting — a mid-tier dinner for two runs about <b>$60–$90</b>.</div>
+
+      <div class="extend-box">
+        <div class="et-label"><b>🌙 One more night, for two (land-based)</b><span>Land packages are priced per day already — this is roughly the daily package rate for two</span></div>
+        <div class="amt">~$430 – $720</div>
+      </div>
+
+      <div class="refs" style="margin-top:16px;">
+        <h3>Sources — checked Aug 7, 2026</h3>
+        <ul>
+          <li><a href="https://happygringo.com/blog/how-to-visit-galapagos-cruise-vs-land/" target="_blank">HappyGringo — cruise vs. land tour comparison</a></li>
+          <li><a href="https://www.realdreamsecuador.com/galapagos-islands-travel-guide/" target="_blank">Real Dream Ecuador — Galápagos real costs guide, 2026</a></li>
+          <li><a href="https://www.expedia.com/lp/flights/ewr/uio/newark-liberty-intl-airport-to-quito" target="_blank">Expedia — Newark ⇄ Quito fares</a></li>
+          <li><a href="https://adventuresmithexplorations.com/trips/galapagos/travel-guide/cruise-or-land-island-hopping/" target="_blank">AdventureSmith Explorations — cruise or land island-hopping</a></li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <details class="dest" id="dest-fiji">
+    <summary>
+      <div class="s-left"><span class="flag">🏝️</span><span class="name">Fiji — Vomo Island</span><span class="type">Private island · ultra-luxury</span></div>
+      <div style="display:flex; align-items:center; gap:10px;"><span class="refreshed">Refreshed Aug 7, 2026</span><button type="button" class="fav-btn-sm" data-fav="fiji" title="Favorite">☆</button><button type="button" class="fav-btn-sm visited-btn" data-visited="fiji" title="Visited">✓</button><span class="chev">▾</span></div>
+    </summary>
+    <div class="body">
+      <div class="dsec"><h4>Overview</h4><p>Vomo is a privately-owned island in the Mamanucas with a single resort on it — there's no "where to stay" decision to make, and effectively no dining or activities outside the resort itself. This is the splurge entry in the whole list, priced accordingly.</p></div>
+
+      <div class="dgrid">
+        <div class="dsec"><h4>When to go</h4><p>Fiji is warm year-round. April, June, and November are the lower-rate windows; December–March is cyclone season (still bookable, but with weather risk); July–August is peak demand and price. Sunday/Friday arrivals tend to price better than Saturday.</p></div>
+        <div class="dsec"><h4>Getting there</h4><p>No nonstop from the NYC area — routes connect via Los Angeles (Fiji Airways) to Nadi (NAN), roughly 19h53m total. Round-trip fares from Newark run about $438–$896/person; flying via LAX specifically can be cheaper (~$360–$845/person LAX–NAN alone). From Nadi, Vomo is reached by a short resort boat or helicopter transfer, arranged through the resort.</p></div>
+      </div>
+      <div class="dgrid">
+        <div class="dsec"><h4>Where to stay / resort cost</h4><p>Vomo Island Resort is the only option on the island — rates run roughly $923–$1,169+/night depending on villa type and dates, and this typically covers a meal plan given how remote the island is (confirm inclusions when booking, as exact packages change).</p></div>
+        <div class="dsec"><h4>Things to do</h4><ul class="plain">
+          <li>Snorkeling and kayaking directly off the resort (usually complimentary)</li>
+          <li>Private beach picnics and sunset cruises</li>
+          <li>Spa treatments overlooking the water</li>
+          <li>Day trips to nearby Mamanuca islands for reef diving</li>
+        </ul></div>
+      </div>
+
+      <div class="dsec"><h4>Good to know</h4><p>Because it's a single private-island resort, there's no "explore the neighborhood" fallback if you want variety — decide up front whether a full stay on one property suits your travel style.</p></div>
+
+      <div class="dsec">
+        <h4>Cost breakdown — 2 people, 5 nights</h4>
+        <table class="cost-table">
+          <tr><td>Airfare (Nadi, via LAX)</td><td class="num">$880 – $1,790</td></tr>
+          <tr><td>Resort, 5 nights (Vomo Island Resort)</td><td class="num">$4,750 – $6,000</td></tr>
+          <tr><td>Extras (spa, private excursions)</td><td class="num">$300 – $600</td></tr>
+          <tr class="total"><td>Total</td><td class="num">$5,930 – $8,390</td></tr>
+        </table>
+      </div>
+
+      <div class="callout"><span class="cot">🍽️ Foodie note</span>There's essentially one place to eat — the resort. Confirm whether your room rate is full-board, half-board, or room-only before you book; à la carte dining on a private island runs well above mainland Fiji prices.</div>
+
+      <div class="extend-box">
+        <div class="et-label"><b>🌙 One more night, for two</b><span>Flights are already paid for — this is essentially the resort's nightly rate</span></div>
+        <div class="amt">~$950 – $1,300</div>
+      </div>
+
+      <div class="refs" style="margin-top:16px;">
+        <h3>Sources — checked Aug 7, 2026</h3>
+        <ul>
+          <li><a href="https://www.tripadvisor.com/Hotel_Review-g308263-d590111-Reviews-Vomo_Island_Resort-Vomo_Island_Mamanuca_Islands.html" target="_blank">Tripadvisor — Vomo Island Resort reviews &amp; pricing</a></li>
+          <li><a href="https://www.mrandmrssmith.com/luxury-hotels/vomo-island-fiji" target="_blank">Mr &amp; Mrs Smith — Vomo Island Fiji</a></li>
+          <li><a href="https://www.fijiairways.com/en-us/flights-from-newark-to-nadi" target="_blank">Fiji Airways — Newark to Nadi fares</a></li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <details class="dest" id="dest-mauritius">
+    <summary>
+      <div class="s-left"><span class="flag">🏖️</span><span class="name">Mauritius</span><span class="type">Indian Ocean · beach resort</span></div>
+      <div style="display:flex; align-items:center; gap:10px;"><span class="refreshed">Refreshed Aug 7, 2026</span><button type="button" class="fav-btn-sm" data-fav="mauritius" title="Favorite">☆</button><button type="button" class="fav-btn-sm visited-btn" data-visited="mauritius" title="Visited">✓</button><span class="chev">▾</span></div>
+    </summary>
+    <div class="body">
+      <div class="dsec"><h4>Overview</h4><p>A beach-resort trip in the Indian Ocean, with enough inland hiking and cultural sites to break up the lounging. Long flight with no nonstop option from the US.</p></div>
+
+      <div class="dgrid">
+        <div class="dsec"><h4>When to go</h4><p>Shoulder season (May–June, September–October) is the sweet spot — 75–80°F weather with rates 20–30% below peak. July–August is peak season with the best weather but rates 40–60% higher. January–March is cyclone/rainy season with the lowest prices (up to 50% off) but real weather risk.</p></div>
+        <div class="dsec"><h4>Getting there</h4><p>No nonstop flights from New York — all routings involve at least one connection (commonly via Paris, Dubai, or Doha). Round-trip fares run roughly $1,076–$1,600/person; January is the cheapest month to book, August the most expensive.</p></div>
+      </div>
+      <div class="dgrid">
+        <div class="dsec"><h4>Where to stay</h4><p>Mid-range beachfront hotels run $100–$250/night; luxury resorts start around $300/night and climb well beyond that for the top properties. A $300/night July room can drop to ~$180 in May or September at the same hotel.</p></div>
+        <div class="dsec"><h4>Things to do</h4><ul class="plain">
+          <li>Black River Gorges National Park — free hiking, big views</li>
+          <li>Flic en Flac and Belle Mare public beaches</li>
+          <li>Dolphin watching in Tamarin Bay</li>
+          <li>Le Morne Brabant hike; ziplining at Casela Nature Park</li>
+        </ul></div>
+      </div>
+
+      <div class="dsec"><h4>Good to know</h4><p>Many Mauritius resorts sell half-board or all-inclusive packages that can be better value than paying for meals à la carte every night — worth comparing both when booking.</p></div>
+
+      <div class="dsec">
+        <h4>Cost breakdown — 2 people, 7 nights</h4>
+        <table class="cost-table">
+          <tr><td>Airfare (MRU, 1+ stops)</td><td class="num">$2,150 – $3,200</td></tr>
+          <tr><td>Lodging, 7 nights (mid-range to upscale)</td><td class="num">$1,260 – $2,240</td></tr>
+          <tr><td>Activities (hiking tour + boat trip + zipline)</td><td class="num">$200 – $400</td></tr>
+          <tr class="total"><td>Total</td><td class="num">$3,610 – $5,840</td></tr>
+        </table>
+      </div>
+
+      <div class="callout"><span class="cot">🍽️ Foodie note</span>A mid-tier dinner for two runs about <b>$40–$70</b> off-resort; on-resort dining runs higher, which is why half-board/all-inclusive packages are worth pricing against à la carte.</div>
+
+      <div class="extend-box">
+        <div class="et-label"><b>🌙 One more night, for two</b><span>Flights are already paid for — this is just the room and food</span></div>
+        <div class="amt">~$300 – $420</div>
+      </div>
+
+      <div class="refs" style="margin-top:16px;">
+        <h3>Sources — checked Aug 7, 2026</h3>
+        <ul>
+          <li><a href="https://www.hidmc.com/blog-posts/best-time-to-visit-mauritius-a-seasonal-guide" target="_blank">HIDMC — best time to visit Mauritius, seasonal guide</a></li>
+          <li><a href="https://www.jetsetteralerts.com/most-expensive-and-cheapest-times-to-visit-mauritius/" target="_blank">Jetsetter Alerts — Mauritius expensive vs. affordable times</a></li>
+          <li><a href="https://www.skyscanner.com/routes/nyca/mu/new-york-to-mauritius.html" target="_blank">Skyscanner — New York ⇄ Mauritius route pricing</a></li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <details class="dest" id="dest-bangkok">
+    <summary>
+      <div class="s-left"><span class="flag">🛕</span><span class="name">Bangkok, Thailand</span><span class="type">Megacity · street food &amp; temples</span></div>
+      <div style="display:flex; align-items:center; gap:10px;"><span class="refreshed">Refreshed Aug 7, 2026</span><button type="button" class="fav-btn-sm" data-fav="bangkok" title="Favorite">☆</button><button type="button" class="fav-btn-sm visited-btn" data-visited="bangkok" title="Visited">✓</button><span class="chev">▾</span></div>
+    </summary>
+    <div class="body">
+      <div class="dsec"><h4>Overview</h4><p>Temples, floating markets, and street food good enough to build a trip around — Bangkok is a long flight but one of the most affordable cities on this whole list once you're there.</p></div>
+
+      <div class="dgrid">
+        <div class="dsec"><h4>When to go</h4><p>November–March is best — lowest heat and humidity — but December–January is also peak season with the highest hotel demand and prices. May–October is cheaper and quieter, with September–October (rainier) offering some of the best pricing of the year.</p></div>
+        <div class="dsec"><h4>Getting there</h4><p>No nonstop flights from New York — all routes connect (commonly via a Gulf or European hub). Round-trip fares run roughly $743–$950/person depending on airport and season; January is typically cheapest, Thursday the cheapest day to fly.</p></div>
+      </div>
+      <div class="dgrid">
+        <div class="dsec"><h4>Where to stay</h4><p>Riverside and Sukhumvit have the luxury properties ($200–$500/night); central mid-range runs $100–$150/night; budget hostels near Khao San Road start around $20/night. Off-peak (Mar–Jun, Sept–Oct) can knock ~30% off, and even top-tier hotels like Park Hyatt or Capella run ~20% cheaper outside peak season.</p></div>
+        <div class="dsec"><h4>Things to do</h4><ul class="plain">
+          <li>Wat Pho and the Grand Palace (the priciest major attraction, still under $10)</li>
+          <li>Floating markets and a Thai cooking class</li>
+          <li>Jim Thompson House museum</li>
+          <li>Songkran water festival, if visiting in April</li>
+        </ul></div>
+      </div>
+
+      <div class="dsec"><h4>Good to know</h4><p>Most attraction tickets run under $10, which is worth knowing since it means the real budget variable here is lodging and flights, not sightseeing.</p></div>
+
+      <div class="dsec">
+        <h4>Cost breakdown — 2 people, 5 nights</h4>
+        <table class="cost-table">
+          <tr><td>Airfare (BKK, 1+ stops)</td><td class="num">$1,500 – $1,900</td></tr>
+          <tr><td>Lodging, 5 nights (central mid-range)</td><td class="num">$550 – $900</td></tr>
+          <tr><td>Activities (temples + cooking class + market tour)</td><td class="num">$150 – $250</td></tr>
+          <tr class="total"><td>Total</td><td class="num">$2,200 – $3,050</td></tr>
+        </table>
+      </div>
+
+      <div class="callout"><span class="cot">🍽️ Foodie note</span>The best food-value city in this whole set — street food meals run $2–5/person, and a proper mid-tier restaurant dinner for two is only about <b>$20–$35</b>. Upscale dining tops out around $60–$100 for two.</div>
+
+      <div class="extend-box">
+        <div class="et-label"><b>🌙 One more night, for two — best value in this list</b><span>Flights are already paid for — this is just the room and (very cheap) food</span></div>
+        <div class="amt">~$150 – $230</div>
+      </div>
+
+      <div class="refs" style="margin-top:16px;">
+        <h3>Sources — checked Aug 7, 2026</h3>
+        <ul>
+          <li><a href="https://www.thailandhighlights.com/thailand/bangkok/best-time-to-visit" target="_blank">Thailand Highlights — best (and worst) times to visit Bangkok</a></li>
+          <li><a href="https://www.jetsetteralerts.com/cheapest-and-most-expensive-times-to-visit-bangkok/" target="_blank">Jetsetter Alerts — Bangkok cheapest/most expensive times</a></li>
+          <li><a href="https://www.expedia.com/lp/flights/jfk/bkk/new-york-to-bangkok" target="_blank">Expedia — New York ⇄ Bangkok fares</a></li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <details class="dest" id="dest-vancouver">
+    <summary>
+      <div class="s-left"><span class="flag">🏔️</span><span class="name">Vancouver, Canada</span><span class="type">Pacific Northwest · city &amp; nature</span></div>
+      <div style="display:flex; align-items:center; gap:10px;"><span class="refreshed">Refreshed Aug 7, 2026</span><button type="button" class="fav-btn-sm" data-fav="vancouver" title="Favorite">☆</button><button type="button" class="fav-btn-sm visited-btn" data-visited="vancouver" title="Visited">✓</button><span class="chev">▾</span></div>
+    </summary>
+    <div class="body">
+      <div class="dsec"><h4>Overview</h4><p>A city trip with mountains and ocean both within reach — Stanley Park and downtown on foot, Whistler as a day trip. One of the easiest and cheapest international flights on this whole list.</p></div>
+
+      <div class="dgrid">
+        <div class="dsec"><h4>When to go</h4><p>March–May and September–November are best — mild weather and bargain hotel rates. September stands out specifically: ~19°C, wildfire smoke cleared, rain still low, crowds thinning, and hotel rates already down 15–25% from July peak. December–February is cheapest overall (rates 45–55% below peak in January) if you don't mind rain and cold.</p></div>
+        <div class="dsec"><h4>Getting there</h4><p>Nonstop EWR→Vancouver (YVR) on United, Air Canada, or JetBlue, about 5h56m. Round-trip fares run roughly $180–$400/person — one of the more reasonable long-haul-feeling international routes in this set despite requiring a passport.</p></div>
+      </div>
+      <div class="dgrid">
+        <div class="dsec"><h4>Where to stay</h4><p>Downtown — walkable to Stanley Park and Granville Island, best for first-timers. Yaletown — trendy, good restaurants/nightlife, popular with couples. Expect roughly $180–$280/night for a solid mid-range downtown hotel, dropping notably in winter.</p></div>
+        <div class="dsec"><h4>Things to do</h4><ul class="plain">
+          <li>Stanley Park rainforest paths and seawall bike ride</li>
+          <li>Granville Island Public Market</li>
+          <li>Day trip to Whistler for skiing (winter) or hiking/gondola (summer)</li>
+          <li>Gastown and Yaletown for cafes, galleries, and nightlife</li>
+        </ul></div>
+      </div>
+
+      <div class="dsec"><h4>Good to know</h4><p>If visiting in late January, the Dine Out Vancouver Festival puts $25/$35/$55 three-course tasting menus at 350+ restaurants citywide — genuinely good value timing for foodies willing to brave the cold.</p></div>
+
+      <div class="dsec">
+        <h4>Cost breakdown — 2 people, 4 nights</h4>
+        <table class="cost-table">
+          <tr><td>Airfare (YVR)</td><td class="num">$360 – $800</td></tr>
+          <tr><td>Lodging, 4 nights (downtown mid-range)</td><td class="num">$720 – $1,120</td></tr>
+          <tr><td>Activities (Whistler day trip + park/market)</td><td class="num">$150 – $250</td></tr>
+          <tr class="total"><td>Total</td><td class="num">$1,230 – $2,170</td></tr>
+        </table>
+      </div>
+
+      <div class="callout"><span class="cot">🍽️ Foodie note</span>Comparable to a major US city — a mid-tier dinner for two runs about <b>$70–$100</b>. The late-January Dine Out Festival is the exception, with fixed-price menus well below normal cost.</div>
+
+      <div class="extend-box">
+        <div class="et-label"><b>🌙 One more night, for two</b><span>Flights are already paid for — this is just the room and food</span></div>
+        <div class="amt">~$280 – $380</div>
+      </div>
+
+      <div class="refs" style="margin-top:16px;">
+        <h3>Sources — checked Aug 7, 2026</h3>
+        <ul>
+          <li><a href="https://www.vancouvertourism.org/best-time-to-visit-vancouver/" target="_blank">Vancouver Tourism — best time to visit, month by month</a></li>
+          <li><a href="https://www.aaa.com/tripcanvas/article/best-time-to-visit-vancouver-canada-CM1029" target="_blank">AAA Trip Canvas — best time to visit Vancouver</a></li>
+          <li><a href="https://www.skyscanner.com/routes/ewr/yvra/new-york-newark-to-vancouver.html" target="_blank">Skyscanner — Newark ⇄ Vancouver route pricing</a></li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <details class="dest" id="dest-marrakesh">
+    <summary>
+      <div class="s-left"><span class="flag">🕌</span><span class="name">Marrakesh, Morocco</span><span class="type">North Africa · medina &amp; markets</span></div>
+      <div style="display:flex; align-items:center; gap:10px;"><span class="refreshed">Refreshed Aug 7, 2026</span><button type="button" class="fav-btn-sm" data-fav="marrakesh" title="Favorite">☆</button><button type="button" class="fav-btn-sm visited-btn" data-visited="marrakesh" title="Visited">✓</button><span class="chev">▾</span></div>
+    </summary>
+    <div class="body">
+      <div class="dsec"><h4>Overview</h4><p>An atmospheric medina city built around riad courtyard hotels, souks, and a famous central square — genuinely affordable relative to how distinctive the experience is.</p></div>
+
+      <div class="dgrid">
+        <div class="dsec"><h4>When to go</h4><p>March–May or September–November — summer routinely hits 45°C (113°F), which is intolerable for walking-heavy sightseeing. Spring and autumn both offer warm, sunny, comfortable weather for the medina and day trips into the desert or Atlas Mountains.</p></div>
+        <div class="dsec"><h4>Getting there</h4><p>Nonstop New York→Marrakech (RAK) on several carriers (American, Air Europa, Royal Air Maroc, Finnair, Iberia, United, Ethiopian, British Airways), about 12h11m. Round-trip fares run roughly $379–$872/person; Iberia tends to have the best nonstop pricing.</p></div>
+      </div>
+      <div class="dgrid">
+        <div class="dsec"><h4>Where to stay</h4><p><b>Medina:</b> classic riad courtyard hotels, full atmosphere and walkable to the main sights, but more walking/navigating narrow streets. <b>Agdal:</b> larger resort-style hotels with pools, good for families. <b>Palmeraie:</b> resort district, private and detached, further from the center. Riads typically run $100–$180/night mid-range, with boutique high-end options $150–$300+.</p></div>
+        <div class="dsec"><h4>Things to do</h4><ul class="plain">
+          <li>Jemaa el-Fnaa square — street performers, food stalls, classic Marrakesh energy</li>
+          <li>Jardin Majorelle gardens</li>
+          <li>Ben Youssef Madrasa</li>
+          <li>Camel ride or day trip into the Agafay Desert</li>
+        </ul></div>
+      </div>
+
+      <div class="dsec"><h4>Good to know</h4><p>Riads are often tucked deep in the medina's narrow alleys — confirm whether your hotel offers a porter/pickup service for luggage, since cars often can't get close.</p></div>
+
+      <div class="dsec">
+        <h4>Cost breakdown — 2 people, 5 nights</h4>
+        <table class="cost-table">
+          <tr><td>Airfare (RAK)</td><td class="num">$800 – $1,400</td></tr>
+          <tr><td>Lodging, 5 nights (riad, mid-range)</td><td class="num">$500 – $900</td></tr>
+          <tr><td>Activities (gardens + desert day trip + cooking class)</td><td class="num">$200 – $350</td></tr>
+          <tr class="total"><td>Total</td><td class="num">$1,500 – $2,650</td></tr>
+        </table>
+      </div>
+
+      <div class="callout"><span class="cot">🍽️ Foodie note</span>Genuinely affordable — a mid-tier dinner for two runs about <b>$25–$45</b>, with upscale rooftop or riad dining topping out around $60–$90 for two.</div>
+
+      <div class="extend-box">
+        <div class="et-label"><b>🌙 One more night, for two</b><span>Flights are already paid for — this is just the riad and food</span></div>
+        <div class="amt">~$160 – $250</div>
+      </div>
+
+      <div class="refs" style="margin-top:16px;">
+        <h3>Sources — checked Aug 7, 2026</h3>
+        <ul>
+          <li><a href="https://bucketlistbri.com/where-to-stay-in-marrakesh/" target="_blank">Bucket List Bri — where to stay in Marrakesh</a></li>
+          <li><a href="https://www.bontraveler.com/things-to-do-in-marrakech-morocco/" target="_blank">Bon Traveler — things to do in Marrakech for first-timers</a></li>
+          <li><a href="https://www.kayak.com/flight-routes/New-York-NYC/Morocco-MA0" target="_blank">KAYAK — New York ⇄ Morocco route pricing</a></li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <details class="dest" id="dest-dubai">
+    <summary>
+      <div class="s-left"><span class="flag">🏙️</span><span class="name">Dubai, UAE</span><span class="type">Modern metropolis · desert luxury</span></div>
+      <div style="display:flex; align-items:center; gap:10px;"><span class="refreshed">Refreshed Aug 7, 2026</span><button type="button" class="fav-btn-sm" data-fav="dubai" title="Favorite">☆</button><button type="button" class="fav-btn-sm visited-btn" data-visited="dubai" title="Visited">✓</button><span class="chev">▾</span></div>
+    </summary>
+    <div class="body">
+      <div class="dsec"><h4>Overview</h4><p>A hyper-modern desert city built around indoor spectacle (malls, an indoor ski slope, aquariums) alongside desert safaris and beach clubs — extreme heat much of the year shapes when to go.</p></div>
+
+      <div class="dgrid">
+        <div class="dsec"><h4>When to go</h4><p>December–March is the classic window — pleasant 16–26°C weather — but it's also peak season, so hotel prices climb accordingly. May–September is genuinely brutal heat (June–August especially) but comes with the lowest hotel and flight prices of the year, sometimes half-price at five-star resorts.</p></div>
+        <div class="dsec"><h4>Getting there</h4><p>Nonstop EWR/JFK→Dubai (DXB) on United or Emirates, about 13h25m. Round-trip fares run roughly $706–$1,143/person; January is typically the cheapest month to book.</p></div>
+      </div>
+      <div class="dgrid">
+        <div class="dsec"><h4>Where to stay</h4><p>Budget-to-mid areas: Deira, Bur Dubai, Al Barsha (Premier Inn, Hilton Garden Inn-tier properties). For the marquee downtown/Marina/Palm Jumeirah experience expect meaningfully higher rates. Mid-range runs roughly $150–$280/night depending on area and season.</p></div>
+        <div class="dsec"><h4>Things to do</h4><ul class="plain">
+          <li>Desert safari with dune driving and a Bedouin-camp dinner</li>
+          <li>Burj Khalifa observation deck; Dubai Mall and its aquarium</li>
+          <li>Museum of the Future</li>
+          <li>Ski Dubai (indoor snow slope); Dubai Creek souks and historic Al Fahidi district</li>
+        </ul></div>
+      </div>
+
+      <div class="dsec"><h4>Good to know</h4><p>Alcohol is restricted to licensed venues (mostly hotels/resorts) and priced accordingly — factor that into a dining/nightlife budget if it matters to you.</p></div>
+
+      <div class="dsec">
+        <h4>Cost breakdown — 2 people, 5 nights</h4>
+        <table class="cost-table">
+          <tr><td>Airfare (DXB)</td><td class="num">$1,400 – $2,200</td></tr>
+          <tr><td>Lodging, 5 nights (mid-range)</td><td class="num">$750 – $1,400</td></tr>
+          <tr><td>Activities (desert safari + Burj Khalifa + museum)</td><td class="num">$300 – $500</td></tr>
+          <tr class="total"><td>Total</td><td class="num">$2,450 – $4,100</td></tr>
+        </table>
+      </div>
+
+      <div class="callout"><span class="cot">🍽️ Foodie note</span>A mid-tier dinner for two runs about <b>$70–$110</b>; alcohol specifically is expensive since it's confined to licensed hotel/resort venues.</div>
+
+      <div class="extend-box">
+        <div class="et-label"><b>🌙 One more night, for two</b><span>Flights are already paid for — this is just the room and food</span></div>
+        <div class="amt">~$270 – $400</div>
+      </div>
+
+      <div class="refs" style="margin-top:16px;">
+        <h3>Sources — checked Aug 7, 2026</h3>
+        <ul>
+          <li><a href="https://www.tajhotels.com/en-in/blog/travel-inspiration/best-time-to-visit-dubai" target="_blank">Taj Hotels — best time to visit Dubai</a></li>
+          <li><a href="https://ibis.accor.com/en/ibis-magazine/affordable-comfort/dubai-on-a-budget.html" target="_blank">ibis — Dubai on a budget, where to stay</a></li>
+          <li><a href="https://www.expedia.com/lp/flights/ewr/dxb/newark-liberty-intl-airport-to-dubai" target="_blank">Expedia — Newark ⇄ Dubai fares</a></li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <details class="dest" id="dest-edinburgh">
+    <summary>
+      <div class="s-left"><span class="flag">🏴󠁧󠁢󠁳󠁣󠁴󠁿</span><span class="name">Edinburgh, Scotland</span><span class="type">Historic · festival city</span></div>
+      <div style="display:flex; align-items:center; gap:10px;"><span class="refreshed">Refreshed Aug 7, 2026</span><button type="button" class="fav-btn-sm" data-fav="edinburgh" title="Favorite">☆</button><button type="button" class="fav-btn-sm visited-btn" data-visited="edinburgh" title="Visited">✓</button><span class="chev">▾</span></div>
+    </summary>
+    <div class="body">
+      <div class="dsec"><h4>Overview</h4><p>A compact, walkable historic capital — castle, Royal Mile, Arthur's Seat — that's genuinely quiet most of the year and then hosts the largest arts festival in the world every August.</p></div>
+
+      <div class="dgrid">
+        <div class="dsec"><h4>When to go</h4><p>June–August has the warmest weather, least rain, and longest days — and includes the Edinburgh Festival Fringe (Aug 7–31, 2026), the Royal Edinburgh Military Tattoo, and several other festivals running simultaneously. Autumn is mild with smaller crowds and better photo access to popular sites. For value without the Fringe crowds, April–May or September–October are the better bet.</p></div>
+        <div class="dsec"><h4>Getting there</h4><p>Nonstop from Newark (United, Lufthansa) or JFK (Delta), about 6.5–7 hours. Round-trip fares run roughly $580–$830/person in normal seasons; deals as low as $212 one-way / ~$728 round trip have shown up outside peak demand.</p></div>
+      </div>
+      <div class="dgrid">
+        <div class="dsec"><h4>Where to stay</h4><p>Old Town / Royal Mile area is the natural base — walkable to the Castle and main festival venues. Normal-season mid-range hotels run roughly $130–$220/night. During the Fringe, hotel prices start around £250/night ($310+) and climb fast — book months ahead, or consider staying in Fife or East Lothian and commuting in by train.</p></div>
+        <div class="dsec"><h4>Things to do</h4><ul class="plain">
+          <li>Edinburgh Castle and the Royal Mile</li>
+          <li>Arthur's Seat hike for a city panorama</li>
+          <li>Fringe Festival shows, street performers, and the Military Tattoo (August only)</li>
+          <li>Old Town's winding closes and UNESCO-listed historic core</li>
+        </ul></div>
+      </div>
+
+      <div class="dsec"><h4>Good to know</h4><p>If the Fringe isn't the specific draw, deliberately avoiding August saves real money — the same room and flight can run 2x or more during festival season.</p></div>
+
+      <div class="dsec">
+        <h4>Cost breakdown — 2 people, 4 nights, normal (non-Fringe) season</h4>
+        <table class="cost-table">
+          <tr><td>Airfare (EDI)</td><td class="num">$500 – $1,200</td></tr>
+          <tr><td>Lodging, 4 nights (Old Town, mid-range)</td><td class="num">$520 – $880</td></tr>
+          <tr><td>Activities (Castle + Arthur's Seat + whisky tasting)</td><td class="num">$150 – $250</td></tr>
+          <tr class="total"><td>Total</td><td class="num">$1,170 – $2,330</td></tr>
+        </table>
+        <p style="font-size:.78rem; color:var(--muted); margin-top:6px;">During the August Fringe, expect lodging alone to roughly double — budget accordingly if the festival is the point of the trip.</p>
+      </div>
+
+      <div class="callout"><span class="cot">🍽️ Foodie note</span>A mid-tier restaurant dinner for two runs about <b>$60–$90</b>; a pub meal for two is a solid budget alternative at $40–$50.</div>
+
+      <div class="extend-box">
+        <div class="et-label"><b>🌙 One more night, for two (non-Fringe season)</b><span>Flights are already paid for — this is just the room and food</span></div>
+        <div class="amt">~$220 – $310</div>
+      </div>
+
+      <div class="refs" style="margin-top:16px;">
+        <h3>Sources — checked Aug 7, 2026</h3>
+        <ul>
+          <li><a href="https://www.findingtheuniverse.com/edinburgh-fringe-festival-guide/" target="_blank">Finding the Universe — Edinburgh Fringe 2026 guide</a></li>
+          <li><a href="https://www.intrepidtravel.com/us/scotland/edinburgh/best-time-to-visit-edinburgh" target="_blank">Intrepid Travel — best time to visit Edinburgh</a></li>
+          <li><a href="https://www.kayak.com/flight-routes/New-York-NYC/Edinburgh-Turnhouse-EDI" target="_blank">KAYAK — New York ⇄ Edinburgh route pricing</a></li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <section class="tips">
+    <h2>How this is organized</h2>
+    <table>
+      <tr><th>Field</th><th>What it means</th></tr>
+      <tr><td>Vacation type</td><td>The general category of trip, so you can compare across kinds of trips, not just prices.</td></tr>
+      <tr><td>When to go</td><td>Best season plus the trade-offs (crowds, cost, weather) — the same "when to go" framing Fodor's and Frommer's use in their destination guides.</td></tr>
+      <tr><td>Getting there</td><td>Nearest airport(s) from the NYC area, flight time, and typical round-trip fare range.</td></tr>
+      <tr><td>Where to stay</td><td>The 2–3 neighborhoods/areas worth knowing, with typical nightly rates by tier.</td></tr>
+      <tr><td>Things to do</td><td>A short, non-exhaustive list of the highest-value activities for a first visit.</td></tr>
+      <tr><td>Cost breakdown</td><td>Itemized for 2 people at the suggested trip length: airfare &amp; transportation, lodging, and activities, summing to a total.</td></tr>
+      <tr><td>🍽️ Foodie note</td><td>Mid-tier restaurant dinner price for two, called out separately since it swings enormously by destination — from Prague ($30–50) to Iceland ($80–150+).</td></tr>
+      <tr><td>🌙 One more night</td><td>The marginal cost of extending the trip by a night — just lodging, food, and (where relevant) the rental car's daily rate. Airfare is a sunk cost either way, so this is what an extra night actually costs on top of the total above.</td></tr>
+      <tr><td>Refreshed / Sources</td><td>Each destination lists the date it was last researched and the sources used, so figures can be re-checked before booking.</td></tr>
+    </table>
+  </section>
+
+  <section class="tips refs">
+    <h2>Sources for this page's structure</h2>
+    <ul>
+      <li><a href="https://www.fodors.com/guidebooks" target="_blank">Fodor's — how their destination guides are organized (when to go, where to stay, things to do)</a></li>
+      <li><a href="https://www.frommers.com/destinations/london/planning-a-trip/" target="_blank">Frommer's — example destination planning page structure</a></li>
+    </ul>
+  </section>
+
+  <section class="tips fav-summary">
+    <h2>⭐ Favorites &amp; ✅ Visited</h2>
+    <div class="fav-note">Click ☆&nbsp;Favorite or ✓&nbsp;Visited on any card above (or inside its full details) to track it here. This is saved in this browser only — reopen this file later on the same computer/browser and it'll remember.</div>
+    <div class="dgrid">
+      <div>
+        <h4>⭐ Favorites (<span id="favCount">0</span>)</h4>
+        <ul id="favList"><li class="empty">No favorites marked yet.</li></ul>
+      </div>
+      <div>
+        <h4>✅ Already visited (<span id="visitedCount">0</span>)</h4>
+        <ul id="visitedList"><li class="empty">No trips marked visited yet.</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="backlog">
+    <h2>📋 Backlog summary</h2>
+    <div class="sub">If every trip on this page got booked, here's what the whole backlog adds up to. Alaska and Galápagos use their land-tour figures below (not the pricier cruise option) to keep the totals apples-to-apples.</div>
+
+    <div class="stat-grid">
+      <div class="stat-box"><div class="num">18</div><div class="lbl">Destinations tracked</div></div>
+      <div class="stat-box"><div class="num">99</div><div class="lbl">Total nights (≈14 weeks)</div></div>
+      <div class="stat-box"><div class="num">$50,470–$82,330</div><div class="lbl">Combined cost, 2 people, all 18 trips</div></div>
+      <div class="stat-box"><div class="num">~$510–$830</div><div class="lbl">Blended avg. cost/night, for two</div></div>
+    </div>
+
+    <table>
+      <tr><th>Budget tier (avg. cost, 2 people)</th><th class="num"># of trips</th><th>Which ones</th></tr>
+      <tr><td>Budget — under $2,500</td><td class="num">7</td><td>Purdue, Charleston, Prague, Vancouver, Marrakesh, Edinburgh, Sedona</td></tr>
+      <tr><td>Mid-range — $2,500–$5,000</td><td class="num">8</td><td>Bangkok, Dubai, Iceland, Costa Rica, Alaska (land), Tokyo, Mauritius, Australia</td></tr>
+      <tr><td>Splurge — $5,000+</td><td class="num">3</td><td>Galápagos (land), Fiji (Vomo), African Safari</td></tr>
+    </table>
+
+    <div class="foot">4 domestic (Purdue, Sedona, Charleston, Alaska) vs. 14 international. Cheapest single trip: Edinburgh or Vancouver, non-Fringe/off-peak. Most expensive: African Safari, mid-range lodge tier. Figures roll up from each destination's cost breakdown above — refresh any one and this summary is easy to recompute.</div>
+  </section>
+
+  <footer style="text-align:center; color:var(--muted); font-size:.78rem; margin-top:10px;">Ask to add a destination, refresh any section, or build out a full trip-detail page (like Purdue's) for any of these.</footer>
+</div>
+
+<script>
+  // Make "See full details" links actually open the matching <details> section before scrolling to it.
+  function openDetailsTarget(id){
+    if(!id) return;
+    var el = document.getElementById(id.replace(/^#/,''));
+    if(el && el.tagName === 'DETAILS'){
+      el.open = true;
+      requestAnimationFrame(function(){
+        el.scrollIntoView({behavior:'smooth', block:'start'});
+      });
+    }
+  }
+
+  document.querySelectorAll('a[href^="#dest-"]').forEach(function(a){
+    a.addEventListener('click', function(e){
+      e.preventDefault();
+      var id = this.getAttribute('href');
+      openDetailsTarget(id);
+      history.pushState(null, '', id);
+    });
+  });
+
+  // Also handle a direct/bookmarked link that already has a #dest-... hash on load.
+  window.addEventListener('DOMContentLoaded', function(){
+    if(window.location.hash) openDetailsTarget(window.location.hash);
+  });
+
+  // ---- Favorites & Visited tracking (persisted in this browser via localStorage) ----
+  var FAV_KEY = 'vacationPlanner_favVisited_v1';
+  var DEST_NAMES = {
+    purdue:'Purdue University', sedona:'Sedona, AZ', iceland:'Iceland', charleston:'Charleston, SC',
+    tokyo:'Tokyo, Japan', alaska:'Alaska', australia:'Australia', safari:'African Safari', prague:'Prague',
+    costarica:'Costa Rica', galapagos:'Galápagos Islands', fiji:'Fiji — Vomo Island', mauritius:'Mauritius',
+    bangkok:'Bangkok, Thailand', vancouver:'Vancouver, Canada', marrakesh:'Marrakesh, Morocco',
+    dubai:'Dubai, UAE', edinburgh:'Edinburgh, Scotland'
+  };
+
+  function loadFavState(){
+    try{
+      var raw = JSON.parse(localStorage.getItem(FAV_KEY));
+      if(raw && raw.favorites && raw.visited) return raw;
+    }catch(e){}
+    return {favorites:{}, visited:{}};
+  }
+  function saveFavState(){ localStorage.setItem(FAV_KEY, JSON.stringify(favState)); }
+  var favState = loadFavState();
+
+  function ensureVisitedTag(card){
+    var h2 = card.querySelector('h2');
+    if(h2 && !h2.querySelector('.visited-tag')){
+      var tag = document.createElement('span');
+      tag.className = 'visited-tag';
+      tag.textContent = '✓ Visited';
+      h2.appendChild(tag);
+    }
+  }
+
+  function renderFavList(ul, ids, emptyMsg){
+    if(!ids.length){
+      ul.innerHTML = '<li class="empty">' + emptyMsg + '</li>';
+      return;
+    }
+    ul.innerHTML = ids.map(function(id){
+      var name = DEST_NAMES[id] || id;
+      var linkId = (id === 'purdue') ? null : ('#dest-' + id);
+      return '<li>' + (linkId ? ('<a href="' + linkId + '">' + name + '</a>') : name) + '</li>';
+    }).join('');
+  }
+
+  function renderFavState(){
+    document.querySelectorAll('[data-fav]').forEach(function(btn){
+      btn.classList.toggle('on', !!favState.favorites[btn.getAttribute('data-fav')]);
+    });
+    document.querySelectorAll('[data-visited]').forEach(function(btn){
+      btn.classList.toggle('on', !!favState.visited[btn.getAttribute('data-visited')]);
+    });
+    document.querySelectorAll('[data-dest]').forEach(function(card){
+      var id = card.getAttribute('data-dest');
+      card.classList.toggle('is-favorite', !!favState.favorites[id]);
+      card.classList.toggle('is-visited', !!favState.visited[id]);
+      if(card.tagName === 'DIV'){ ensureVisitedTag(card); }
+    });
+    document.querySelectorAll('details.dest').forEach(function(det){
+      var id = det.id.replace(/^dest-/, '');
+      det.classList.toggle('is-favorite', !!favState.favorites[id]);
+      det.classList.toggle('is-visited', !!favState.visited[id]);
+    });
+
+    var favIds = Object.keys(favState.favorites).filter(function(k){ return favState.favorites[k]; });
+    var visIds = Object.keys(favState.visited).filter(function(k){ return favState.visited[k]; });
+    document.getElementById('favCount').textContent = favIds.length;
+    document.getElementById('visitedCount').textContent = visIds.length;
+    renderFavList(document.getElementById('favList'), favIds, 'No favorites marked yet.');
+    renderFavList(document.getElementById('visitedList'), visIds, 'No trips marked visited yet.');
+  }
+
+  document.addEventListener('click', function(e){
+    var favBtn = e.target.closest('[data-fav]');
+    if(favBtn){
+      e.preventDefault();
+      var fid = favBtn.getAttribute('data-fav');
+      favState.favorites[fid] = !favState.favorites[fid];
+      saveFavState();
+      renderFavState();
+      return;
+    }
+    var visBtn = e.target.closest('[data-visited]');
+    if(visBtn){
+      e.preventDefault();
+      var vid = visBtn.getAttribute('data-visited');
+      favState.visited[vid] = !favState.visited[vid];
+      saveFavState();
+      renderFavState();
+      return;
+    }
+  });
+
+  renderFavState();
+</script>
+</body>
+</html>

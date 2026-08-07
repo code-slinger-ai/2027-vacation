@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trip Detail Planner — All-Inclusive Resort, CR vs DR</title>
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#f6f5f2; --panel:#ffffff; --ink:#1f2430; --muted:#6b7280;
+    --line:#e5e3dd; --accent:#8b5e34; --accent-dark:#5f3f22; --accent-soft:#f1e6d8;
+    --good:#3f7d5c; --good-bg:#e8f3ee; --warn:#a15c1f; --warn-bg:#fbeee0;
+    --bad:#b0432f; --bad-bg:#fbe9e5;
+    --gold:#c99a3d;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5;
+  }
+  .wrap{max-width:1080px; margin:0 auto; padding:28px 20px 60px;}
+  header.top{
+    background:linear-gradient(135deg, #1f5f6b, #2f8a94);
+    color:#fff; border-radius:14px; padding:26px 28px; margin-bottom:22px;
+    box-shadow:0 6px 18px rgba(31,95,107,.22);
+  }
+  header.top h1{margin:0 0 6px; font-size:1.55rem; font-weight:700;}
+  header.top .sub{opacity:.92; font-size:.95rem;}
+  header.top .meta{
+    display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:14px; font-size:.85rem;
+  }
+  header.top .meta span b{display:block; font-size:.7rem; text-transform:uppercase; letter-spacing:.04em; opacity:.75; font-weight:600;}
+  .tabs{
+    display:flex; gap:6px; flex-wrap:wrap; margin-bottom:18px; border-bottom:2px solid var(--line); padding-bottom:0;
+  }
+  .tab-btn{
+    background:none; border:none; padding:10px 16px; font-size:.92rem; font-weight:600;
+    color:var(--muted); cursor:pointer; border-bottom:3px solid transparent; margin-bottom:-2px;
+    transition:.15s;
+  }
+  .tab-btn:hover{color:var(--accent-dark);}
+  .tab-btn.active{color:var(--accent-dark); border-bottom-color:#2f8a94;}
+  .panel{display:none; animation:fade .2s ease;}
+  .panel.active{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:20px 22px; margin-bottom:16px; box-shadow:0 1px 3px rgba(0,0,0,.03);
+  }
+  .card h2{margin:0 0 4px; font-size:1.05rem;}
+  .card h2 .icon{margin-right:6px;}
+  .card .hint{color:var(--muted); font-size:.82rem; margin-bottom:14px;}
+  table{width:100%; border-collapse:collapse; font-size:.88rem;}
+  th, td{text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top;}
+  th{color:var(--muted); font-weight:600; font-size:.78rem; text-transform:uppercase; letter-spacing:.03em;}
+  tr:last-child td{border-bottom:none;}
+  .num{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .pill{
+    display:inline-block; padding:2px 9px; border-radius:99px; font-size:.72rem; font-weight:700;
+  }
+  .pill.good{background:var(--good-bg); color:var(--good);}
+  .pill.warn{background:var(--warn-bg); color:var(--warn);}
+  .pill.bad{background:var(--bad-bg); color:var(--bad);}
+  .pill.gold{background:#faf1dc; color:#8a6a1f;}
+  .pill.teal{background:#e3f1f2; color:#1f5f6b;}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  @media(max-width:720px){.grid2{grid-template-columns:1fr;}}
+  .opt-row{
+    display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--line);
+  }
+  .opt-row:last-child{border-bottom:none;}
+  .opt-row .label{font-weight:600; font-size:.9rem;}
+  .opt-row .desc{color:var(--muted); font-size:.78rem; margin-top:2px;}
+  .opt-row .price{font-weight:700; font-size:1rem; white-space:nowrap; margin-left:12px;}
+  select, input[type=radio]{accent-color:#2f8a94;}
+  .toggle-group{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;}
+  .toggle-btn{
+    border:1.5px solid var(--line); background:#fff; padding:8px 14px; border-radius:8px;
+    cursor:pointer; font-size:.85rem; font-weight:600; color:var(--ink);
+  }
+  .toggle-btn.sel{border-color:#2f8a94; background:#e3f1f2; color:#1f5f6b;}
+  .total-box{
+    background:#e3f1f2; border:1px solid #bcdadd; border-radius:10px; padding:16px 20px;
+    display:flex; justify-content:space-between; align-items:center; margin-top:8px;
+  }
+  .total-box .amt{font-size:1.6rem; font-weight:800; color:#1f5f6b;}
+  .total-box .lbl{font-size:.8rem; color:var(--muted);}
+  .refs{font-size:.82rem;}
+  .refs h3{font-size:.85rem; text-transform:uppercase; letter-spacing:.03em; color:var(--muted); margin:18px 0 8px;}
+  .refs h3:first-child{margin-top:0;}
+  .refs ul{margin:0 0 4px; padding-left:18px;}
+  .refs li{margin-bottom:5px;}
+  .refs a{color:var(--accent-dark);}
+  .verified{color:var(--muted); font-size:.72rem; margin-left:6px;}
+  .banner{
+    background:var(--warn-bg); border:1px solid #e9cfa6; color:var(--warn);
+    padding:10px 14px; border-radius:8px; font-size:.82rem; margin-bottom:16px;
+  }
+  .cmp-best{background:var(--good-bg) !important;}
+  footer.note{
+    text-align:center; color:var(--muted); font-size:.78rem; margin-top:26px;
+  }
+  .quick-take{border-radius:12px; padding:18px 20px; border:1px solid var(--line);}
+  .quick-take.cr{background:#fff8ee;}
+  .quick-take.dr{background:#eef8f7;}
+  .quick-take h3{margin:0 0 10px; font-size:1rem;}
+  .quick-take .qrow{display:flex; justify-content:space-between; gap:10px; padding:6px 0; border-bottom:1px dashed var(--line); font-size:.85rem;}
+  .quick-take .qrow:last-child{border-bottom:none;}
+  .quick-take .qrow b{font-weight:600; color:var(--muted); font-size:.78rem; text-transform:uppercase; letter-spacing:.02em;}
+  .resort-card{border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:12px;}
+  .resort-card .rname{font-weight:700; font-size:.96rem; margin-bottom:2px;}
+  .resort-card .rmeta{font-size:.8rem; color:var(--muted); margin-bottom:8px;}
+  .resort-card .rdesc{font-size:.85rem; margin-bottom:8px;}
+  .resort-card .rprice{font-size:.85rem; font-weight:700; color:#1f5f6b;}
+  .resort-card .rname a, table td a{color:#1f5f6b; text-decoration:none; border-bottom:1px solid #bcdadd;}
+  .resort-card .rname a:hover, table td a:hover{color:#164046; border-bottom-color:#164046;}
+  .resort-card.needs-addon{border-color:var(--bad); border-width:2px; background:var(--bad-bg);}
+  .addon-warning{display:flex; gap:8px; align-items:flex-start; background:#fff; border:1px solid var(--bad); border-radius:8px; padding:8px 12px; margin-top:8px; font-size:.82rem; color:var(--bad); font-weight:600;}
+  tr.needs-addon td:first-child{border-left:3px solid var(--bad);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1>🤿 All-Inclusive Resort Trip — Costa Rica vs. DR vs. Aruba vs. Turks &amp; Caicos</h1>
+    <div class="sub">4 adults, 2 rooms — third week of May 2027 — snorkeling/scuba is the priority, high TripAdvisor ratings required</div>
+    <div class="meta">
+      <span><b>Sample dates</b>Sat, May 15 – Sat, May 22, 2027</span>
+      <span><b>Party</b>4 adults, 2 rooms</span>
+      <span><b>Candidates</b>Guanacaste, CR · Bayahibe/La Romana, DR · Aruba · Providenciales, TCI</span>
+      <span><b>Data last checked</b>Aug 7, 2026</span>
+    </div>
+  </header>
+
+  <div class="banner">Flight fares are live Google Flights quotes for 4 adults on the exact sample dates below. Resort nightly rates are researched ranges from booking sites (Priceline, Momondo, Travelocity) for comparable May dates — not locked quotes. Re-check both close to booking; resort rates especially move with demand.</div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="overview">Overview</button>
+    <button class="tab-btn" data-tab="resorts">Resort Comparison</button>
+    <button class="tab-btn" data-tab="diving">Snorkel &amp; Scuba</button>
+    <button class="tab-btn" data-tab="flights">Flights</button>
+    <button class="tab-btn" data-tab="cost">Cost Estimator</button>
+    <button class="tab-btn" data-tab="refs">References</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div class="panel active" id="overview">
+    <div class="card">
+      <h2><span class="icon">🧭</span>The short version</h2>
+      <div class="hint">All four work for late May. Here's the tradeoff in one screen.</div>
+      <div class="grid2">
+        <div class="quick-take dr">
+          <h3>🇩🇴 Dominican Republic — Bayahibe / La Romana</h3>
+          <div class="qrow"><b>Why here</b><span>Best all-around value + most reliable easy snorkel/dive conditions</span></div>
+          <div class="qrow"><b>Flights, 4 people</b><span>$1,580 – $2,252 round trip (nonstop options exist)</span></div>
+          <div class="qrow"><b>Resort, 2 rooms/night</b><span>~$440 – $900 (shortlist) · $700 – $1,400+ for Casa de Campo/Zoetry</span></div>
+          <div class="qrow"><b>May conditions</b><span>Tail end of dry season — calm seas, minimal current, excellent visibility</span></div>
+          <div class="qrow"><b>Dive style</b><span>Easy, shallow reef diving/snorkeling off Catalina &amp; Saona Islands — great for mixed-experience groups</span></div>
+          <div class="qrow" style="border-top:1px solid var(--line); padding-top:8px; margin-top:2px;"><b>Total, 4 ppl / 6 nights</b><span><b>~$5,540 – $7,160</b> all-in (flights + 2 rooms + transfers, Iberostar Hacienda Dominicus)</span></div>
+        </div>
+        <div class="quick-take cr">
+          <h3>🇨🇷 Costa Rica — Guanacaste (Papagayo / Conchal)</h3>
+          <div class="qrow"><b>Why here</b><span>More dramatic diving (Bat Islands bull sharks, Catalinas pelagics) if the group is more experienced</span></div>
+          <div class="qrow"><b>Flights, 4 people</b><span>$2,076 – $2,688 round trip (mostly 1-stop)</span></div>
+          <div class="qrow"><b>Resort, 2 rooms/night</b><span>~$560 – $1,560 (shortlist) · Secrets Papagayo is already Guanacaste's top all-inclusive tier</span></div>
+          <div class="qrow"><b>May conditions</b><span>Rainy season just starting — counterintuitively <i>improves</i> visibility at the Catalinas; warm water, brief afternoon showers</span></div>
+          <div class="qrow"><b>Dive style</b><span>Boat dives to offshore islands — bigger marine life, slightly more current/skill needed</span></div>
+          <div class="qrow" style="border-top:1px solid var(--line); padding-top:8px; margin-top:2px;"><b>Total, 4 ppl / 6 nights</b><span><b>~$7,880 – $10,040</b> all-in (flights + 2 rooms + transfers, Secrets Papagayo)</span></div>
+        </div>
+        <div class="quick-take" style="background:#fef3ec; border-color:#f0d9c4;">
+          <h3>🇦🇼 Aruba — Palm/Eagle Beach, Baby Beach</h3>
+          <div class="qrow"><b>Why here</b><span>Calmest, easiest water of the four — outside the hurricane belt, famously steady conditions</span></div>
+          <div class="qrow"><b>Flights, 4 people</b><span>$2,089 – $2,321 round trip nonstop (or $1,720 1-stop via Bogotá)</span></div>
+          <div class="qrow"><b>Resort, 2 rooms/night</b><span>~$600 – $1,300 (shortlist) · $1,400 – $3,250 for Secrets Baby Beach</span></div>
+          <div class="qrow"><b>May conditions</b><span>Outside hurricane belt year-round — consistently calm, dry, and windy (good for everything except a still swim)</span></div>
+          <div class="qrow"><b>Dive style</b><span>Easy shore snorkeling (Baby Beach, Boca Catalina) + the famous Antilla shipwreck by boat — gentle, not dramatic</span></div>
+          <div class="qrow" style="border-top:1px solid var(--line); padding-top:8px; margin-top:2px;"><b>Total, 4 ppl / 6 nights</b><span><b>~$5,730 – $7,560</b> all-in (flights + 2 rooms + transfers, Tamarijn Aruba)</span></div>
+        </div>
+        <div class="quick-take" style="background:#eef2fb; border-color:#cfd9f2;">
+          <h3>🇹🇨 Turks &amp; Caicos — Providenciales / Grace Bay</h3>
+          <div class="qrow"><b>Why here</b><span>The most serious dive/snorkel destination of the four — Beaches TCI includes unlimited PADI scuba</span></div>
+          <div class="qrow"><b>Flights, 4 people</b><span>$1,681 round trip nonstop (Delta) — cheapest flights of any option here</span></div>
+          <div class="qrow"><b>Resort, 2 rooms/night</b><span>~$1,000 – $4,960 (shortlist) — priciest resorts of the four by a wide margin</span></div>
+          <div class="qrow"><b>May conditions</b><span>Tail end of dry season — calm, clear, warm water; prime wall-diving conditions</span></div>
+          <div class="qrow"><b>Dive style</b><span>Grace Bay reef for easy snorkeling + the Grand Turk/Grace Bay wall for serious drop-off diving — the widest range of any option</span></div>
+          <div class="qrow" style="border-top:1px solid var(--line); padding-top:8px; margin-top:2px;"><b>Total, 4 ppl / 6 nights</b><span><b>~$7,740 – $12,580</b> all-in (flights + 2 rooms + transfers, Beaches Turks &amp; Caicos)</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">💡</span>Bottom line</h2>
+      <div class="hint">For a 4-adult, 2-room all-inclusive trip with snorkeling/scuba as the top priority:</div>
+      <p style="font-size:.9rem; margin:0 0 10px;"><b>Bayahibe, Dominican Republic is still the strongest all-around pick</b> — cheapest flights, cheapest resorts, and calm, shallow, easy-for-everyone snorkeling at Catalina Island. It also has the highest-rated resort in the whole comparison once you set aside price (Dreams La Romana, 4.7★).</p>
+      <p style="font-size:.9rem; margin:0 0 10px;"><b>If unlimited, included scuba diving matters more than price, Turks &amp; Caicos changes the calculus.</b> Beaches Turks &amp; Caicos bundles unlimited PADI-certified diving into the all-inclusive rate — no other resort here does that — and Grace Bay's wall dive is a genuinely world-class site. The catch is cost: even T&amp;C's "value" pick (Alexandra Resort) runs ~$1,000+/night for 2 rooms, 3–4x a comparable DR resort. Flights are actually the cheapest of the four, oddly enough — a nonstop Delta fare for $1,681.</p>
+      <p style="font-size:.9rem; margin:0 0 10px;"><b>Aruba is the safest bet for calm conditions</b> (it sits outside the hurricane belt and is known for steady, mild weather year-round) but is the weakest of the four for serious diving — its strength is easy, reliable shore snorkeling, not dramatic dive sites. It lands in the same price range as the DR.</p>
+      <p style="font-size:.9rem; margin:0 0 10px;"><b>Costa Rica's Guanacaste coast is the pick for more advanced, bigger-animal diving</b> (Bat Islands bull sharks) or if the group wants to bolt on rainforest/volcano time — but it costs more than DR or Aruba for both flights and lodging.</p>
+      <p style="font-size:.9rem; margin:0;"><b>Going higher-end:</b> Casa de Campo (DR) and Ambergris Cay (TCI, a genuine private island) are the two standout splurge options — different tiers of resort entirely, not just pricier versions of the same format. Zoetry Agua Punta Cana (DR, 4.7★) and Secrets Baby Beach (Aruba, brand new) are the top-rated luxury picks in their regions. Guanacaste's true luxury tier (Four Seasons, the new Ritz-Carlton Reserve) and Aruba's (Ritz-Carlton Aruba, Bucuti &amp; Tara) both skip all-inclusive entirely, so neither has a splurge option beyond what's already listed.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">📋</span>What "high TripAdvisor ratings" turned up</h2>
+      <div class="hint">Every resort below was pulled directly from TripAdvisor's live "All-Inclusive Resorts" rankings for each region, sorted by rating. Resort names link to their TripAdvisor listing. The "All-inclusive" column shows whether the AI plan is the <b>default</b> booking or something you have to opt into.</div>
+      <table>
+        <tr><th>Resort</th><th>Region</th><th class="num">TripAdvisor</th><th>Style</th><th>All-inclusive</th></tr>
+        <tr class="cmp-best"><td><a href="https://www.tripadvisor.com/Hotel_Review-g17756453-d15521560-Reviews-Ambergris_Cay_Private_Island_All_Inclusive-Big_Ambergris_Cay_Turks_and_Caicos.html" target="_blank">Ambergris Cay — Private Island All-Inclusive</a></td><td>TCI</td><td class="num">4.9★ (727)</td><td>Ultra-luxury, private island</td><td><span class="pill good">✅ Default</span></td></tr>
+        <tr class="cmp-best"><td><a href="https://www.tripadvisor.com/Hotel_Review-g3200043-d649099-Reviews-Zoetry_Agua_Punta_Cana-Uvero_Alto_Punta_Cana_La_Altagracia_Province_Dominican_Republic.html" target="_blank">Zoetry Agua Punta Cana</a></td><td>Uvero Alto, DR</td><td class="num">4.7★ (7,302)</td><td>Adults-only, ultra-luxury</td><td><span class="pill good">✅ Default</span></td></tr>
+        <tr class="cmp-best"><td><a href="https://www.tripadvisor.com/Hotel_Review-g147292-d15581459-Reviews-Dreams_La_Romana_Resort_Spa-La_Romana_La_Romana_Province_Dominican_Republic.html" target="_blank">Dreams La Romana Resort &amp; Spa</a></td><td>Bayahibe, DR</td><td class="num">4.7★ (6,406)</td><td>Family + adult sections</td><td><span class="pill good">✅ Default</span></td></tr>
+        <tr class="cmp-best"><td><a href="https://www.tripadvisor.com/Hotel_Review-g28114945-d1022643-Reviews-Blue_Haven_Resort_All_Inclusive-Leeward_Settlement_Providenciales_Turks_and_Caicos.html" target="_blank">Blue Haven Resort — All-Inclusive</a></td><td>Grace Bay, TCI</td><td class="num">4.7★ (1,895)</td><td>Luxury marina resort</td><td><span class="pill good">✅ Default</span></td></tr>
+        <tr class="cmp-best needs-addon"><td><a href="https://www.tripadvisor.com/Hotel_Review-g147249-d150689-Reviews-Manchebo_Beach_Resort_Spa-Palm_Eagle_Beach_Aruba.html" target="_blank">Manchebo Beach Resort &amp; Spa</a></td><td>Eagle Beach, Aruba</td><td class="num">4.7★ (4,914)</td><td>A la carte dining resort</td><td><span class="pill bad">⚠️ Add-on</span></td></tr>
+        <tr><td><a href="https://www.tripadvisor.com/Hotel_Review-g663484-d1163459-Reviews-Secrets_La_Romana_Resort_Spa-Bayahibe_La_Altagracia_Province_Dominican_Republic.html" target="_blank">Secrets La Romana Resort &amp; Spa</a></td><td>Bayahibe, DR</td><td class="num">4.5★ (20,687)</td><td>Adults-only</td><td><span class="pill good">✅ Default</span></td></tr>
+        <tr><td><a href="https://www.tripadvisor.com/Hotel_Review-g663484-d253138-Reviews-Iberostar_Selection_Hacienda_Dominicus-Bayahibe_La_Altagracia_Province_Dominican_Republ.html" target="_blank">Iberostar Selection Hacienda Dominicus</a></td><td>Bayahibe, DR</td><td class="num">4.5★ (13,785)</td><td>Family, strong dive center</td><td><span class="pill good">✅ Default</span></td></tr>
+        <tr><td><a href="https://www.tripadvisor.com/Hotel_Review-g635535-d301221-Reviews-Secrets_Papagayo_Costa_Rica-Gulf_of_Papagayo_Province_of_Guanacaste.html" target="_blank">Secrets Papagayo Costa Rica</a></td><td>Gulf of Papagayo, CR</td><td class="num">4.5★ (6,154)</td><td>Adults-only</td><td><span class="pill good">✅ Default</span></td></tr>
+        <tr><td><a href="https://www.tripadvisor.com/Hotel_Review-g1013693-d2095544-Reviews-The_Westin_Reserva_Conchal_an_All_Inclusive_Golf_Resort_Spa-Brasilito_Province_of_Gua.html" target="_blank">The Westin Reserva Conchal</a></td><td>Playa Conchal, CR</td><td class="num">4.5★ (7,915)</td><td>Family</td><td><span class="pill good">✅ Default</span></td></tr>
+        <tr><td><a href="https://www.tripadvisor.com/Hotel_Review-g147399-d254897-Reviews-Beaches_Turks_Caicos-Providenciales_Turks_and_Caicos.html" target="_blank">Beaches Turks &amp; Caicos</a></td><td>Providenciales, TCI</td><td class="num">4.3★ (16,993)</td><td>Unlimited scuba included</td><td><span class="pill good">✅ Default</span></td></tr>
+        <tr><td><a href="https://www.tripadvisor.com/Hotel_Review-g10006284-d251093-Reviews-Alexandra_Resort_All_inclusive-Grace_Bay_Providenciales_Turks_and_Caicos.html" target="_blank">Alexandra Resort — All-inclusive</a></td><td>Grace Bay, TCI</td><td class="num">4.4★ (4,377)</td><td>Family</td><td><span class="pill good">✅ Default</span></td></tr>
+        <tr><td><a href="https://www.tripadvisor.com/Hotel_Review-g488162-d151981-Reviews-Barcelo_Aruba_All_Inclusive-Noord_Aruba.html" target="_blank">Barceló Aruba — All Inclusive</a></td><td>Noord, Aruba</td><td class="num">4.2★ (12,927)</td><td>Value</td><td><span class="pill good">✅ Default</span></td></tr>
+        <tr><td><a href="https://www.tripadvisor.com/Hotel_Review-g147251-d33230215-Reviews-Secrets_Baby_Beach_Aruba-San_Nicolas_Aruba.html" target="_blank">Secrets Baby Beach Aruba</a></td><td>San Nicolas, Aruba</td><td class="num">4.2★ (535)</td><td>Adults-only, brand new, at Baby Beach</td><td><span class="pill good">✅ Default</span></td></tr>
+        <tr><td><a href="https://www.tripadvisor.com/Hotel_Review-g2561261-d3608262-Reviews-Hotel_Riu_Palace_Costa_Rica-Sardinal_Gulf_of_Papagayo_Province_of_Guanacaste.html" target="_blank">Hotel Riu Palace Costa Rica</a></td><td>Gulf of Papagayo, CR</td><td class="num">4.2★ (7,916)</td><td>Family</td><td><span class="pill good">✅ Default</span></td></tr>
+        <tr><td><a href="https://www.tripadvisor.com/Hotel_Review-g147249-d150690-Reviews-Tamarijn_Aruba_All_Inclusive-Oranjestad_Aruba.html" target="_blank">Tamarijn Aruba All Inclusive</a></td><td>Oranjestad, Aruba</td><td class="num">4.1★ (4,659)</td><td>Good house-reef snorkeling</td><td><span class="pill good">✅ Default</span></td></tr>
+        <tr class="needs-addon"><td><a href="https://www.tripadvisor.com/Hotel_Review-g147292-d149217-Reviews-Casa_de_Campo_Resort_Villas-La_Romana_La_Romana_Province_Dominican_Republic.html" target="_blank">Casa de Campo Resort &amp; Villas</a></td><td>La Romana, DR</td><td class="num">4.0★ (#3 of 626)</td><td>Ultra-luxury/golf</td><td><span class="pill bad">⚠️ Add-on</span></td></tr>
+      </table>
+      <p style="font-size:.8rem; color:var(--bad); font-weight:600; margin-top:10px;">⚠️ Manchebo Beach Resort &amp; Spa and Casa de Campo Resort &amp; Villas default to <b>room-only</b> booking — all-inclusive is a separate package you must actively select. Every other resort above is sold as all-inclusive only, with no room-only alternative.</p>
+    </div>
+  </div>
+
+  <!-- RESORT COMPARISON -->
+  <div class="panel" id="resorts">
+    <div class="card">
+      <h2><span class="icon">🇩🇴</span>Dominican Republic shortlist — Bayahibe / La Romana</h2>
+      <div class="hint">Chosen over Punta Cana on purpose: Bayahibe sits right next to Catalina &amp; Saona Islands, the DR's best snorkeling, while still being a ~50 min drive from Punta Cana airport (PUJ).</div>
+
+      <div class="resort-card">
+        <div class="rname"><a href="https://www.tripadvisor.com/Hotel_Review-g147292-d15581459-Reviews-Dreams_La_Romana_Resort_Spa-La_Romana_La_Romana_Province_Dominican_Republic.html" target="_blank">Dreams La Romana Resort &amp; Spa</a> <span class="pill good">4.7★ · 6,406 reviews</span> <span class="pill teal">Best rated</span></div>
+        <div class="rmeta">Hyatt Inclusive Collection "Unlimited-Luxury" · #25 of 1,786 DR hotels · 0.8 mi from Bayahibe center</div>
+        <div class="rdesc">Large, polished resort with a water park, adults-only section, 8 restaurants, and easy boat access for snorkel/dive excursions to Catalina Island. The single highest-rated all-inclusive found across either country.</div>
+        <div class="rprice">Est. ~$300–420/night per room, double occupancy (May)</div>
+      </div>
+
+      <div class="resort-card">
+        <div class="rname"><a href="https://www.tripadvisor.com/Hotel_Review-g663484-d253138-Reviews-Iberostar_Selection_Hacienda_Dominicus-Bayahibe_La_Altagracia_Province_Dominican_Republ.html" target="_blank">Iberostar Selection Hacienda Dominicus</a> <span class="pill good">4.5★ · 13,785 reviews</span> <span class="pill teal">Best for diving</span></div>
+        <div class="rmeta">5-star · #91 of 633 Bayahibe hotels · on the DR's calmest, softest stretch of beach</div>
+        <div class="rdesc">The resort divers specifically seek out — on-site PADI-style dive operation, easy walk-in shore access, and a beach protected enough that snorkeling straight off the sand is worthwhile, not just boat trips.</div>
+        <div class="rprice">Est. ~$320–450/night per room, double occupancy (May)</div>
+      </div>
+
+      <div class="resort-card">
+        <div class="rname"><a href="https://www.tripadvisor.com/Hotel_Review-g663484-d1163459-Reviews-Secrets_La_Romana_Resort_Spa-Bayahibe_La_Altagracia_Province_Dominican_Republic.html" target="_blank">Secrets La Romana Resort &amp; Spa</a> <span class="pill good">4.5★ · 20,687 reviews</span> <span class="pill gold">Adults-only</span></div>
+        <div class="rmeta">Hilton "Secrets" brand · most-reviewed resort in the region</div>
+        <div class="rdesc">Adults-only (fits a 4-adult/2-room group well), consistently strong service reviews, a la carte dining across the board. Slightly more resort-pool-focused than dive-focused, but snorkel/dive excursions to Catalina are easy to book.</div>
+        <div class="rprice">Est. ~$350–480/night per room, double occupancy (May)</div>
+      </div>
+
+      <div class="resort-card">
+        <div class="rname"><a href="https://www.tripadvisor.com/Hotel_Review-g23594254-d10400968-Reviews-Dreams_Dominicus_La_Romana-Dominicus_Bayahibe_La_Altagracia_Province_Dominican_Repu.html" target="_blank">Dreams Dominicus La Romana</a> <span class="pill good">4.4★ · 12,718 reviews</span></div>
+        <div class="rmeta">Backup option — same Hyatt Inclusive family as the top pick, slightly lower rating, similar price band.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">💎</span>Higher-end options — Dominican Republic</h2>
+      <div class="hint">Two ways to go up a tier from the Bayahibe shortlist above: a legendary ultra-luxury resort right in La Romana, or an adults-only luxury property a bit farther away near Punta Cana's airport.</div>
+
+      <div class="resort-card needs-addon">
+        <div class="rname"><a href="https://www.tripadvisor.com/Hotel_Review-g147292-d149217-Reviews-Casa_de_Campo_Resort_Villas-La_Romana_La_Romana_Province_Dominican_Republic.html" target="_blank">Casa de Campo Resort &amp; Villas</a> <span class="pill warn">4.0★ · #3 of 626 La Romana hotels</span> <span class="pill teal">Most exclusive</span> <span class="pill bad">⚠️ NOT all-inclusive by default</span></div>
+        <div class="rmeta">La Romana, ~15 min from Bayahibe · 7,000-acre private resort community with its own marina</div>
+        <div class="rdesc">The Caribbean's classic ultra-luxury resort — 3 private beaches, an equestrian center, a shooting course, world-class golf. Its own marina runs boats out to Catalina Island. Rating is lower than the Bayahibe shortlist (it's judged as a luxury/golf resort, not an all-inclusive beach resort, so reviews skew differently), but it's the most exclusive property in the region by a wide margin.</div>
+        <div class="addon-warning">⚠️ The default rate here is <b>room-only</b>. All-inclusive is a separate "Casa Inclusive" supplement you must actively add at booking — it is not automatic. Double-check the rate plan before confirming.</div>
+        <div class="rprice">Est. ~$350–700+/night per room, double occupancy, <b>with Casa Inclusive added</b> (May) — suites and villas run well beyond this</div>
+      </div>
+
+      <div class="resort-card">
+        <div class="rname"><a href="https://www.tripadvisor.com/Hotel_Review-g3200043-d649099-Reviews-Zoetry_Agua_Punta_Cana-Uvero_Alto_Punta_Cana_La_Altagracia_Province_Dominican_Republic.html" target="_blank">Zoetry Agua Punta Cana</a> <span class="pill good">4.7★ · 7,302 reviews</span> <span class="pill gold">Adults-only</span></div>
+        <div class="rmeta">AMResorts "Zoetry" luxury brand · Uvero Alto, ~35 mi from Bayahibe (closer to PUJ airport than to the dive sites)</div>
+        <div class="rdesc">All-suite, AAA Four Diamond property — the highest-rated resort found in either country. The tradeoff for the rating and luxury level is distance: it's well outside the Bayahibe/Catalina Island cluster, so day trips to the best snorkel/dive sites mean a longer transfer than staying in Bayahibe itself.</div>
+        <div class="rprice">Est. ~$600–1,050/night per room, double occupancy (May)</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">🇨🇷</span>Costa Rica shortlist — Guanacaste (Gulf of Papagayo / Playa Conchal)</h2>
+      <div class="hint">True all-inclusive resorts are a smaller category in Costa Rica than in the Caribbean — most Guanacaste lodging is boutique/eco. These are the highest-rated all-inclusive-branded options.</div>
+
+      <div class="resort-card">
+        <div class="rname"><a href="https://www.tripadvisor.com/Hotel_Review-g635535-d301221-Reviews-Secrets_Papagayo_Costa_Rica-Gulf_of_Papagayo_Province_of_Guanacaste.html" target="_blank">Secrets Papagayo Costa Rica</a> <span class="pill good">4.5★ · 6,154 reviews</span> <span class="pill gold">Adults-only</span> <span class="pill teal">Best for diving</span></div>
+        <div class="rmeta">Adults-only · Gulf of Papagayo (Culebra Bay)</div>
+        <div class="rdesc">Closest all-inclusive to the Catalina Islands and Bat Islands dive sites — the two best dive destinations on Costa Rica's Pacific side. 7 dining venues, top-shelf all-inclusive tier.</div>
+        <div class="rprice">Confirmed starting rate ~$475/night per room, double occupancy — Est. range $475–650/night in May</div>
+      </div>
+
+      <div class="resort-card">
+        <div class="rname"><a href="https://www.tripadvisor.com/Hotel_Review-g1013693-d2095544-Reviews-The_Westin_Reserva_Conchal_an_All_Inclusive_Golf_Resort_Spa-Brasilito_Province_of_Gua.html" target="_blank">The Westin Reserva Conchal, an All-Inclusive Golf Resort &amp; Spa</a> <span class="pill good">4.5★ · 7,915 reviews</span></div>
+        <div class="rmeta">Marriott Bonvoy · Playa Conchal, ~1 hr from Liberia airport (LIR)</div>
+        <div class="rdesc">Family-friendly, with a rocky point right off the north end of the beach that's genuinely good for snorkeling without a boat — snorkel gear, kayaks, and scuba excursions all bookable on-site.</div>
+        <div class="rprice">Confirmed starting rate ~$598/night per room, double occupancy — Est. range $598–780/night in May</div>
+      </div>
+
+      <div class="resort-card">
+        <div class="rname"><a href="https://www.tripadvisor.com/Hotel_Review-g2561261-d3608262-Reviews-Hotel_Riu_Palace_Costa_Rica-Sardinal_Gulf_of_Papagayo_Province_of_Guanacaste.html" target="_blank">Hotel Riu Palace Costa Rica</a> <span class="pill warn">4.2★ · 7,916 reviews</span></div>
+        <div class="rmeta">Sardinal, Gulf of Papagayo · adjacent to Hotel Riu Guanacaste</div>
+        <div class="rdesc">More budget-friendly than Secrets or the Westin, still solidly rated. Good backup if the group wants to trim cost on lodging and put savings toward extra dive excursions.</div>
+        <div class="rprice">Est. ~$280–380/night per room, double occupancy (May)</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">💎</span>Higher-end options — Costa Rica</h2>
+      <div class="hint">Guanacaste's true ultra-luxury tier — Four Seasons Resort Peninsula Papagayo, Nekajui (a Ritz-Carlton Reserve), and Andaz Costa Rica Resort at Peninsula Papagayo — all sit right on the same peninsula as Secrets Papagayo. None of them are all-inclusive, though: they're European Plan properties where food, drinks, and excursions are billed separately (Andaz starts around $586/night on that basis, before any food and drink). If the group specifically wants an all-inclusive package, <b>Secrets Papagayo above ($475+/night) is already the top of the market</b> in Guanacaste — there isn't a higher-end true all-inclusive option to compare it against.</div>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">🇦🇼</span>Aruba shortlist — Palm/Eagle Beach &amp; Baby Beach</h2>
+      <div class="hint">Aruba trades dramatic diving for reliability: it sits outside the Caribbean hurricane belt and has famously steady, calm, breezy weather year-round. Not the destination for big-animal dives, but hard to beat for easy, stress-free snorkeling.</div>
+
+      <div class="resort-card needs-addon">
+        <div class="rname"><a href="https://www.tripadvisor.com/Hotel_Review-g147249-d150689-Reviews-Manchebo_Beach_Resort_Spa-Palm_Eagle_Beach_Aruba.html" target="_blank">Manchebo Beach Resort &amp; Spa</a> <span class="pill good">4.7★ · 4,914 reviews</span> <span class="pill teal">Best rated</span> <span class="pill bad">⚠️ NOT all-inclusive by default</span></div>
+        <div class="rmeta">Eagle Beach — the widest beach on the island</div>
+        <div class="rdesc">Boutique, low-rise, a la carte dining (not a big buffet resort). The top-rated resort in Aruba's all-inclusive category — but only once the AI package is added on.</div>
+        <div class="addon-warning">⚠️ The default rate here is <b>room-only</b> (with a la carte dining billed separately). All-inclusive is an optional package layered on top, not automatic. Confirm the all-inclusive package is selected before booking.</div>
+        <div class="rprice">Est. ~$450–650/night per room, double occupancy, <b>with AI package added</b> (May) — estimated from comparable Eagle Beach AI-package properties, not directly quoted</div>
+      </div>
+
+      <div class="resort-card">
+        <div class="rname"><a href="https://www.tripadvisor.com/Hotel_Review-g147249-d150690-Reviews-Tamarijn_Aruba_All_Inclusive-Oranjestad_Aruba.html" target="_blank">Tamarijn Aruba All Inclusive</a> <span class="pill good">4.1★ · 4,659 reviews</span> <span class="pill teal">Best for diving</span></div>
+        <div class="rmeta">Divi brand · Oranjestad, low-rise beachfront</div>
+        <div class="rdesc">Sister property to Divi Aruba, sharing a long beach with a well-known house reef — one of the easier spots on the island for snorkeling right off the sand, plus an on-site dive shop for excursions to the Antilla shipwreck.</div>
+        <div class="rprice">Est. ~$300–450/night per room, double occupancy (May) — estimated, not directly quoted</div>
+      </div>
+
+      <div class="resort-card">
+        <div class="rname"><a href="https://www.tripadvisor.com/Hotel_Review-g488162-d151981-Reviews-Barcelo_Aruba_All_Inclusive-Noord_Aruba.html" target="_blank">Barceló Aruba — All Inclusive</a> <span class="pill warn">4.2★ · 12,927 reviews</span></div>
+        <div class="rmeta">Noord, Palm Beach area · most-reviewed AI resort on the island</div>
+        <div class="rdesc">The value pick — confirmed starting rates well below the rest of the shortlist, still a large, well-established all-inclusive with easy access to Palm Beach's dive shops and catamaran snorkel tours.</div>
+        <div class="rprice">Confirmed starting rate ~$469/night per room, double occupancy — Est. range $300–470/night in low-to-shoulder season</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">💎</span>Higher-end options — Aruba</h2>
+      <div class="hint">Aruba's true luxury tier — the Ritz-Carlton Aruba (4.4★) and Bucuti &amp; Tara Beach Resort (4.9★, Aruba's #1-rated hotel overall) — skip all-inclusive entirely and run as European Plan/boutique-dining properties, the same pattern as Guanacaste's ultra-luxury tier.</div>
+
+      <div class="resort-card">
+        <div class="rname"><a href="https://www.tripadvisor.com/Hotel_Review-g147251-d33230215-Reviews-Secrets_Baby_Beach_Aruba-San_Nicolas_Aruba.html" target="_blank">Secrets Baby Beach Aruba</a> <span class="pill good">4.2★ · 535 reviews</span> <span class="pill gold">Adults-only</span></div>
+        <div class="rmeta">Brand new (Hyatt Inclusive Collection) · San Nicolas, right on Baby Beach</div>
+        <div class="rdesc">Aruba's newest all-inclusive and the closest resort to Baby Beach — the calm, reef-protected lagoon widely considered the island's best easy snorkeling spot, walkable from the resort. Ratings will likely climb as more reviews come in; still building a track record, but the location is the strongest snorkel-adjacent pairing found in Aruba.</div>
+        <div class="rprice">Confirmed starting rate ~$700–1,627/night per room, double occupancy, depending on category</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">🇹🇨</span>Turks &amp; Caicos shortlist — Providenciales / Grace Bay</h2>
+      <div class="hint">The priciest of the four destinations across the board — even the "value" pick here costs more than the DR or CR's top picks — but also the most serious dive/snorkel destination, home to the famous Grace Bay wall.</div>
+
+      <div class="resort-card">
+        <div class="rname"><a href="https://www.tripadvisor.com/Hotel_Review-g147399-d254897-Reviews-Beaches_Turks_Caicos-Providenciales_Turks_and_Caicos.html" target="_blank">Beaches Turks &amp; Caicos</a> <span class="pill good">4.3★ · 16,993 reviews</span> <span class="pill teal">Best for diving</span></div>
+        <div class="rmeta">Sandals-family resort · Providenciales, five connected "villages," 21 pools, a waterpark</div>
+        <div class="rmeta" style="margin-top:-4px;">Adding a new Treasure Beach Village wing (101 suites) in 2026</div>
+        <div class="rdesc">The standout pick for this trip's stated priority: <b>unlimited PADI-certified scuba diving is included</b> in the all-inclusive rate, run out of an on-site 5-star PADI dive shop — no other resort in this whole comparison bundles diving in like this. Huge resort, so easy to configure 2 rooms for 4 adults across its "villages."</div>
+        <div class="rprice">Est. ~$500–900/night per room, double occupancy (May) — based on limited-date booking-site data, confirm exact May rate before booking</div>
+      </div>
+
+      <div class="resort-card">
+        <div class="rname"><a href="https://www.tripadvisor.com/Hotel_Review-g28114945-d1022643-Reviews-Blue_Haven_Resort_All_Inclusive-Leeward_Settlement_Providenciales_Turks_and_Caicos.html" target="_blank">Blue Haven Resort — All-Inclusive</a> <span class="pill good">4.7★ · 1,895 reviews</span> <span class="pill teal">Best rated</span></div>
+        <div class="rmeta">Marina resort · Leeward, adjacent to Grace Bay</div>
+        <div class="rdesc">The highest-rated genuine all-inclusive in Turks &amp; Caicos — upscale marina-front suites, easy boat access for reef and wall dives, and a dine-around arrangement with sister resort Alexandra. Suites run large (many are 1–3 bedroom), which pushes the price up but works well for splitting 4 adults across fewer, bigger rooms if preferred over 2 standard rooms.</div>
+        <div class="rprice">Confirmed range ~$1,013–2,478/night depending on suite category — plan on $1,000+/night per room in May</div>
+      </div>
+
+      <div class="resort-card">
+        <div class="rname"><a href="https://www.tripadvisor.com/Hotel_Review-g10006284-d251093-Reviews-Alexandra_Resort_All_inclusive-Grace_Bay_Providenciales_Turks_and_Caicos.html" target="_blank">Alexandra Resort — All-inclusive</a> <span class="pill good">4.4★ · 4,377 reviews</span></div>
+        <div class="rmeta">Grace Bay beachfront · sister resort to Blue Haven, shares its dine-around program</div>
+        <div class="rdesc">The "value" pick for this destination — relatively, since it's still $1,000+/night for 2 rooms. Beachfront on Grace Bay itself, so shore snorkeling and dive-shop pickups are both a short walk.</div>
+        <div class="rprice">Confirmed range ~$990–1,545/night per room, double occupancy</div>
+      </div>
+
+      <div class="resort-card">
+        <div class="rname"><a href="https://www.tripadvisor.com/Hotel_Review-g10006284-d151184-Reviews-Club_Med_Turkoise_Turks_Caicos-Grace_Bay_Providenciales_Turks_and_Caicos.html" target="_blank">Club Med Turkoise Turks &amp; Caicos</a> <span class="pill warn">4.3★ · 15,689 reviews</span></div>
+        <div class="rmeta">Grace Bay · genuine all-inclusive, family-oriented</div>
+        <div class="rdesc">Backup option — solidly all-inclusive (food, drinks, most activities), but noticeably less set up for scuba diving than Beaches; better fit if diving is one priority among several rather than the top one.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">💎</span>Higher-end options — Turks &amp; Caicos</h2>
+      <div class="hint">Unlike Guanacaste and Aruba, Turks &amp; Caicos does have a genuine ultra-luxury all-inclusive option — and it's the highest-rated resort in this entire comparison.</div>
+
+      <div class="resort-card">
+        <div class="rname"><a href="https://www.tripadvisor.com/Hotel_Review-g17756453-d15521560-Reviews-Ambergris_Cay_Private_Island_All_Inclusive-Big_Ambergris_Cay_Turks_and_Caicos.html" target="_blank">Ambergris Cay — Private Island All-Inclusive</a> <span class="pill good">4.9★ · 727 reviews</span> <span class="pill teal">Highest rated of all 4 destinations</span></div>
+        <div class="rmeta">A genuine private island · ~14 miles from Providenciales, reached by complimentary private plane/boat transfer</div>
+        <div class="rdesc">29 bungalows and 11 villas on an entire private island, all-inclusive down to the transfers. A la carte dining (not buffet), non-motorized water sports and fishing included. This is the most exclusive property in the entire comparison — genuinely a different category of trip, not just a pricier resort.</div>
+        <div class="rprice">Beachfront suites ~$2,161–3,000+/night; villas run $7,000+/night</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SNORKEL & SCUBA -->
+  <div class="panel" id="diving">
+    <div class="card">
+      <h2><span class="icon">🐠</span>Dominican Republic — Bayahibe, Catalina Island &amp; Saona Island</h2>
+      <p style="font-size:.9rem;">Bayahibe is the DR's dedicated dive hub, and it's built around two protected islands rather than open-water sites, which makes it forgiving for a group with mixed snorkel/scuba experience:</p>
+      <table>
+        <tr><th>Site</th><th>Type</th><th>Notes</th></tr>
+        <tr><td>Catalina Island</td><td>Snorkeling + shallow diving</td><td>Shallow reef, little to no current, excellent visibility, abundant reef fish. The easiest, most reliable snorkel spot in the DR.</td></tr>
+        <tr><td>Saona Island / Cotubanamá National Park</td><td>Snorkeling + beach day</td><td>Calmer, protected side of the island; usually paired with a catamaran day trip that includes a snorkel stop and a beach BBQ.</td></tr>
+        <tr><td>Bayahibe house reefs</td><td>Shore diving</td><td>Iberostar Hacienda Dominicus and a few neighbors sit on a stretch calm enough for walk-in shore snorkeling, not just boat trips.</td></tr>
+      </table>
+      <p style="font-size:.85rem; color:var(--muted); margin-top:10px;">May is the tail end of the DR's dry season (Dec–May) — expect calm seas, warm water (80–86°F), and some of the best visibility of the year.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">🦈</span>Costa Rica — Catalina Islands &amp; Bat Islands, Guanacaste</h2>
+      <p style="font-size:.9rem;">Confusingly, Costa Rica has its <i>own</i> "Catalina Islands" — a different, smaller island chain off Playas del Coco, unrelated to the Dominican Republic's. Guanacaste diving is boat-based and skews more advanced:</p>
+      <table>
+        <tr><th>Site</th><th>Type</th><th>Notes</th></tr>
+        <tr><td>Catalina Islands (CR)</td><td>Scuba, some snorkeling</td><td>Manta rays (seasonal), reef sharks, volcanic rock formations. Visibility 15–80 ft, best May–Nov per local dive shops.</td></tr>
+        <tr><td>Bat Islands (Islas Murciélago)</td><td>Advanced scuba</td><td>Known for large bull sharks in season; stronger current, generally recommended for certified divers with some experience, not first-timers.</td></tr>
+        <tr><td>Resort-adjacent reef (Conchal)</td><td>Snorkeling</td><td>The Westin's rocky north point is snorkelable straight from shore — the easiest, lowest-commitment option in Guanacaste.</td></tr>
+      </table>
+      <p style="font-size:.85rem; color:var(--muted); margin-top:10px;">May marks the start of Guanacaste's rainy season, which sounds bad but isn't: afternoon showers settle silt and tend to <i>improve</i> visibility at the Catalinas, and the water warms into the low-to-mid 80s.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">🐚</span>Aruba — Baby Beach, Boca Catalina &amp; the Antilla Shipwreck</h2>
+      <p style="font-size:.9rem;">Aruba isn't a dive mecca the way its ABC-island neighbor Bonaire is, but it makes up for it with reliability — it sits south of the hurricane belt, so wind and swell are steady and predictable nearly year-round:</p>
+      <table>
+        <tr><th>Site</th><th>Type</th><th>Notes</th></tr>
+        <tr><td>Baby Beach</td><td>Snorkeling</td><td>A shallow, reef-protected lagoon at the island's southern tip — calm enough for weak swimmers, widely considered Aruba's best easy snorkel spot. Secrets Baby Beach sits right on it.</td></tr>
+        <tr><td>Boca Catalina / Malmok Beach</td><td>Snorkeling</td><td>Calm, clear water on the northwest coast, popular with catamaran snorkel tours; good reef fish variety.</td></tr>
+        <tr><td>Antilla shipwreck</td><td>Snorkeling + scuba</td><td>A WWII-era German freighter, one of the largest accessible shipwrecks in the Caribbean — shallow enough to snorkel over, substantial enough to dive. Reached by boat from most north-coast resorts.</td></tr>
+      </table>
+      <p style="font-size:.85rem; color:var(--muted); margin-top:10px;">May is dry season in Aruba (it's arid year-round) with steady trade winds — expect calm, clear water and consistently good visibility, but less current-driven excitement than Guanacaste or Turks &amp; Caicos.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">🐢</span>Turks &amp; Caicos — Grace Bay Reef &amp; the Grace Bay/Grand Turk Wall</h2>
+      <p style="font-size:.9rem;">The most serious dive destination of the four. Providenciales sits on the edge of a coral shelf that drops off dramatically into deep water just offshore — the "wall" — making it one of the best wall-diving destinations in the Caribbean:</p>
+      <table>
+        <tr><th>Site</th><th>Type</th><th>Notes</th></tr>
+        <tr><td>Smith's Reef &amp; Bight Reef</td><td>Snorkeling</td><td>Shallow reef right off Grace Bay Beach — turtles, rays, and reef fish, walkable from most Grace Bay resorts, no boat required.</td></tr>
+        <tr><td>Grace Bay Wall</td><td>Scuba, intermediate+</td><td>A dramatic drop-off a short boat ride from Providenciales — walls, swim-throughs, and pelagics. This is what Beaches' included dive program runs guests out to.</td></tr>
+        <tr><td>Grand Turk Wall</td><td>Scuba, all levels</td><td>An even more famous wall dive, a short flight or ferry from Providenciales — huge coral heads within recreational depth limits, excellent visibility.</td></tr>
+      </table>
+      <p style="font-size:.85rem; color:var(--muted); margin-top:10px;">May is the tail end of the dry season — calm seas, warm water, and some of the best visibility of the year, similar to the DR's timing.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">⚖️</span>For this group specifically</h2>
+      <p style="font-size:.9rem; margin:0 0 10px;">If everyone in the group of 4 is comfortable snorkeling but not all are certified scuba divers, <b>Bayahibe's Catalina Island</b> is the easiest, most universally enjoyable choice — calm, shallow, and boat rides are short. <b>Aruba's Baby Beach</b> is a close second on ease, with the bonus of essentially guaranteed calm conditions.</p>
+      <p style="font-size:.9rem; margin:0 0 10px;">If the group is scuba-certified and diving itself is the priority — not just having water nearby — <b>Beaches Turks &amp; Caicos</b> is the standout: unlimited PADI diving is baked into the room rate, and the Grace Bay/Grand Turk walls are genuinely world-class. It's also the most expensive resort option of the four.</p>
+      <p style="font-size:.9rem; margin:0;">If the group wants a bigger-animal, more adventurous dive (sharks included) without needing full wall-diving infrastructure, <b>Guanacaste's Bat Islands</b> are the more memorable choice — but plan for a longer boat ride and choppier conditions.</p>
+    </div>
+  </div>
+
+  <!-- FLIGHTS -->
+  <div class="panel" id="flights">
+    <div class="card">
+      <h2><span class="icon">🇩🇴</span>EWR/JFK/LGA → Punta Cana (PUJ) — round trip, 4 adults, Sat May 15 → Sat May 22, 2027</h2>
+      <div class="hint">Punta Cana International (PUJ) is the gateway airport for Bayahibe — about a 50-minute drive south. Live Google Flights quote, checked Aug 7, 2026.</div>
+      <table>
+        <tr><th>Airline</th><th>Route</th><th>Stops</th><th class="num">Total, 4 adults</th><th class="num">Per person</th></tr>
+        <tr class="cmp-best"><td>Arajet</td><td>EWR–PUJ</td><td>Nonstop (4h19m)</td><td class="num">$1,580</td><td class="num">$395</td></tr>
+        <tr><td>American</td><td>JFK–PUJ via CLT</td><td>1 stop (15h15m — overnight layover)</td><td class="num">$1,752</td><td class="num">$438</td></tr>
+        <tr><td>JetBlue</td><td>JFK–PUJ</td><td>Nonstop (3h51m)</td><td class="num">$2,028</td><td class="num">$507</td></tr>
+        <tr><td>Delta</td><td>JFK–PUJ</td><td>Nonstop (4h15m)</td><td class="num">$2,252</td><td class="num">$563</td></tr>
+        <tr><td>United</td><td>EWR–PUJ</td><td>Nonstop (4h04m)</td><td class="num">$3,140</td><td class="num">$785</td></tr>
+      </table>
+      <p style="font-size:.82rem; color:var(--muted); margin-top:8px;">Arajet is a budget Dominican carrier — worth double-checking baggage fees and seat selection costs before booking. JetBlue is the best nonstop value if the group prefers a major U.S. carrier.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">🇨🇷</span>EWR/JFK/LGA → Liberia (LIR) — round trip, 4 adults, Sat May 15 → Sat May 22, 2027</h2>
+      <div class="hint">Liberia (Daniel Oduber Quirós, LIR) is the gateway for Guanacaste — closer to Papagayo/Conchal than San José would be. Live Google Flights quote, checked Aug 7, 2026.</div>
+      <table>
+        <tr><th>Airline</th><th>Route</th><th>Stops</th><th class="num">Total, 4 adults</th><th class="num">Per person</th></tr>
+        <tr class="cmp-best"><td>American</td><td>JFK/LGA–LIR via CLT/MIA</td><td>1 stop (~17h — overnight layover)</td><td class="num">$2,076</td><td class="num">$519</td></tr>
+        <tr><td>United</td><td>EWR–LIR via IAH</td><td>1 stop (8h25m)</td><td class="num">$2,146</td><td class="num">$537</td></tr>
+        <tr><td>Delta</td><td>EWR–LIR via ATL</td><td>1 stop (7h15m)</td><td class="num">$2,352</td><td class="num">$588</td></tr>
+        <tr><td>JetBlue</td><td>JFK–LIR</td><td>Nonstop (5h32m)</td><td class="num">$2,581</td><td class="num">$645</td></tr>
+        <tr><td>United</td><td>EWR–LIR</td><td>Nonstop (5h09m)</td><td class="num">$2,688</td><td class="num">$672</td></tr>
+      </table>
+      <p style="font-size:.82rem; color:var(--muted); margin-top:8px;">No good nonstop option under ~$2,500 for 4; the reasonable nonstops (JetBlue, United) both run $645–$672/person. The cheaper 1-stop options all involve a long, often overnight, connection.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">🇦🇼</span>EWR/JFK/LGA → Aruba (AUA) — round trip, 4 adults, Sat May 15 → Sat May 22, 2027</h2>
+      <div class="hint">Queen Beatrix International (AUA) is a short taxi ride from nearly every resort — Aruba is a compact island. Live Google Flights quote, checked Aug 7, 2026.</div>
+      <table>
+        <tr><th>Airline</th><th>Route</th><th>Stops</th><th class="num">Total, 4 adults</th><th class="num">Per person</th></tr>
+        <tr><td>Avianca</td><td>JFK–AUA via BOG</td><td>1 stop (9h15m — routed via Bogotá)</td><td class="num">$1,720</td><td class="num">$430</td></tr>
+        <tr class="cmp-best"><td>American</td><td>LGA–AUA</td><td>Nonstop (4h49m)</td><td class="num">$2,089</td><td class="num">$522</td></tr>
+        <tr><td>JetBlue</td><td>JFK–AUA</td><td>Nonstop (4h34m–5h)</td><td class="num">$2,185</td><td class="num">$546</td></tr>
+        <tr><td>Delta</td><td>JFK–AUA</td><td>Nonstop (4h55m)</td><td class="num">$2,321</td><td class="num">$580</td></tr>
+        <tr><td>United</td><td>EWR–AUA</td><td>Nonstop (4h50m)</td><td class="num">$3,393</td><td class="num">$848</td></tr>
+      </table>
+      <p style="font-size:.82rem; color:var(--muted); margin-top:8px;">The Avianca fare is cheapest but routes through Bogotá — a strange detour for a Caribbean trip and worth weighing against the ~$370 premium for American's direct LGA–AUA nonstop.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">🇹🇨</span>EWR/JFK/LGA → Providenciales (PLS) — round trip, 4 adults, Sat May 15 → Sat May 22, 2027</h2>
+      <div class="hint">Providenciales International (PLS) is the gateway for Grace Bay and all the resorts on this shortlist. Live Google Flights quote, checked Aug 7, 2026.</div>
+      <table>
+        <tr><th>Airline</th><th>Route</th><th>Stops</th><th class="num">Total, 4 adults</th><th class="num">Per person</th></tr>
+        <tr class="cmp-best"><td>Delta</td><td>JFK–PLS</td><td>Nonstop (3h50m)</td><td class="num">$1,681</td><td class="num">$420</td></tr>
+        <tr><td>Delta</td><td>EWR–PLS via ATL</td><td>1 stop (6h15m)</td><td class="num">$1,739</td><td class="num">$435</td></tr>
+        <tr><td>American Eagle</td><td>LGA–PLS via BOS</td><td>1 stop (5h51m)</td><td class="num">$2,099</td><td class="num">$525</td></tr>
+        <tr><td>BermudAir</td><td>EWR–PLS</td><td>Nonstop (3h30m)</td><td class="num">$2,233</td><td class="num">$558</td></tr>
+        <tr><td>JetBlue</td><td>JFK–PLS</td><td>Nonstop (3h54m)</td><td class="num">$2,601</td><td class="num">$650</td></tr>
+        <tr><td>United</td><td>EWR–PLS</td><td>Nonstop (3h39m)</td><td class="num">$2,941</td><td class="num">$735</td></tr>
+      </table>
+      <p style="font-size:.82rem; color:var(--muted); margin-top:8px;">Notably the cheapest flight option of all four destinations — a nonstop Delta fare for $420/person, less than half of some of the Costa Rica options. If Ambergris Cay is the pick, add a short private plane/boat transfer from Providenciales (included by the resort).</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">🚐</span>Airport transfers</h2>
+      <table>
+        <tr><th>Leg</th><th>Distance / time</th><th class="num">Est. cost (round trip, group of 4)</th></tr>
+        <tr><td>PUJ → Bayahibe resorts</td><td>~45–60 min</td><td class="num">$120–180 private transfer (often bundled into package deals)</td></tr>
+        <tr><td>LIR → Papagayo/Conchal resorts</td><td>~30–50 min</td><td class="num">$100–160 private transfer</td></tr>
+        <tr><td>AUA → most Aruba resorts</td><td>~10–20 min (compact island)</td><td class="num">$40–70 taxi/transfer</td></tr>
+        <tr><td>PLS → Grace Bay resorts</td><td>~15–20 min</td><td class="num">$60–100 private transfer</td></tr>
+        <tr><td>PLS → Ambergris Cay (private plane/boat)</td><td>~30–45 min total</td><td class="num">Included in the resort rate</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- COST ESTIMATOR -->
+  <div class="panel" id="cost">
+    <div class="card">
+      <h2><span class="icon">🧮</span>Cost estimator — 4 adults, 2 rooms</h2>
+      <div class="hint">Pick a destination, a resort tier, and a trip length. Flight totals use a representative nonstop or best-value option from the Flights tab for that destination — swap in a different airline mentally by adjusting the flight line.</div>
+
+      <div class="toggle-group" id="destToggle">
+        <button class="toggle-btn sel" data-dest="dr">🇩🇴 Dominican Republic</button>
+        <button class="toggle-btn" data-dest="cr">🇨🇷 Costa Rica</button>
+        <button class="toggle-btn" data-dest="aruba">🇦🇼 Aruba</button>
+        <button class="toggle-btn" data-dest="tci">🇹🇨 Turks &amp; Caicos</button>
+      </div>
+      <div class="toggle-group" id="tierToggle">
+        <button class="toggle-btn sel" data-tier="value">Value pick</button>
+        <button class="toggle-btn" data-tier="top">Top-rated pick</button>
+        <button class="toggle-btn" data-tier="dive">Best-for-diving pick</button>
+        <button class="toggle-btn" data-tier="splurge">Higher-end pick</button>
+      </div>
+      <div class="toggle-group" id="nightsToggle">
+        <button class="toggle-btn" data-nights="5">5 nights</button>
+        <button class="toggle-btn sel" data-nights="6">6 nights</button>
+        <button class="toggle-btn" data-nights="7">7 nights</button>
+      </div>
+
+      <table id="costTable"></table>
+
+      <div class="total-box">
+        <div>
+          <div class="lbl">Estimated total — 4 adults, 2 rooms</div>
+          <div class="amt" id="totalRange">—</div>
+        </div>
+        <div class="lbl" id="perPersonRange" style="text-align:right;"></div>
+      </div>
+      <p style="font-size:.78rem; color:var(--muted); margin-top:10px;">Marginal cost of each extra night beyond the flight (which is a sunk cost either way): roughly <span id="marginalNight">—</span> for 2 rooms, since only lodging scales with nights.</p>
+    </div>
+  </div>
+
+  <!-- REFERENCES -->
+  <div class="panel" id="refs">
+    <div class="card refs">
+      <h3>Resort ratings — TripAdvisor, checked Aug 7, 2026</h3>
+      <ul>
+        <li><a href="https://www.tripadvisor.com/HotelsList-Bayahibe-All-Inclusive-Resorts-zfp745391.html" target="_blank">TripAdvisor — Bayahibe All-Inclusive Resorts, ranked by rating</a></li>
+        <li><a href="https://www.tripadvisor.com/HotelsList-Province_of_Guanacaste-All-Inclusive-Resorts-zfp12604931.html" target="_blank">TripAdvisor — Province of Guanacaste All-Inclusive Resorts, ranked by rating</a></li>
+        <li><a href="https://www.tripadvisor.com/HotelsList-Aruba-All-Inclusive-Resorts-zfp41244.html" target="_blank">TripAdvisor — Aruba All-Inclusive Resorts, ranked by rating</a></li>
+        <li><a href="https://www.tripadvisor.com/HotelsList-Turks_and_Caicos-All-Inclusive-Resorts-zfp41226.html" target="_blank">TripAdvisor — Turks &amp; Caicos All-Inclusive Resorts, ranked by rating</a></li>
+      </ul>
+      <h3>Resort pricing</h3>
+      <ul>
+        <li><a href="https://www.priceline.com/hotel-deals/en-us/P5000128615/H47720106/iberostar-selection-hacienda-dominicus.ssp" target="_blank">Priceline — Iberostar Selection Hacienda Dominicus</a></li>
+        <li><a href="https://www.momondo.com/hotels/san-rafael-del-yuma/Iberostar-Hacienda-Dominicus.mhd100267.ksp" target="_blank">Momondo — Iberostar Selection Hacienda Dominicus</a></li>
+        <li><a href="https://www.priceline.com/hotel-deals/en-us/P5000494502/H1994303/secrets-papagayo-all-inclusive-adults-only.ssp" target="_blank">Priceline — Secrets Papagayo Costa Rica</a></li>
+        <li><a href="https://www.priceline.com/hotel-deals/en-us/P5000494502/H11428903/the-westin-reserva-conchal-an-all-inclusive-golf-resort-spa.ssp" target="_blank">Priceline — The Westin Reserva Conchal</a></li>
+        <li><a href="https://www.hyatt.com/dreams/en-US/drelr-dreams-la-romana-resort-spa" target="_blank">Hyatt Inclusive Collection — Dreams La Romana Resort &amp; Spa</a></li>
+        <li><a href="https://www.casadecampo.com.do/vacation-packages-offers/casa-inclusive-package/" target="_blank">Casa de Campo — Casa Inclusive package</a></li>
+        <li><a href="https://www.tripadvisor.com/Hotel_Review-g147292-d149217-Reviews-Casa_de_Campo_Resort_Villas-La_Romana_La_Romana_Province_Dominican_Republic.html" target="_blank">TripAdvisor — Casa de Campo Resort &amp; Villas</a></li>
+        <li><a href="https://www.priceline.com/hotel-deals/en-us/P5000494493/H8592505/zoetry-agua-punta-cana-all-inclusive.ssp" target="_blank">Priceline — Zoetry Agua Punta Cana</a></li>
+        <li><a href="https://thepointsguy.com/hotel/best-all-inclusives-in-costa-rica/" target="_blank">The Points Guy — Best all-inclusive resorts in Costa Rica (confirms Westin/Secrets Papagayo rates; confirms Four Seasons/Andaz/Ritz-Carlton Reserve are not all-inclusive)</a></li>
+        <li><a href="https://www.barcelo.com/en-us/barcelo-aruba/" target="_blank">Barceló — Barceló Aruba, All Inclusive</a></li>
+        <li><a href="https://www.hyattinclusivecollection.com/en/resorts-hotels/secrets/aruba/baby-beach-aruba/accommodations/rooms-suites/" target="_blank">Hyatt Inclusive Collection — Secrets Baby Beach Aruba room rates</a></li>
+        <li><a href="https://www.bluehaventci.com/" target="_blank">Blue Haven Resort &amp; Marina — Turks &amp; Caicos</a></li>
+        <li><a href="https://www.priceline.com/hotel-deals/en-us/P3000062422/H4682705/alexandra-resort-all-inclusive.ssp" target="_blank">Priceline — Alexandra Resort, All-Inclusive</a></li>
+        <li><a href="https://www.ambergriscay.com/" target="_blank">Ambergris Cay — Private Island All-Inclusive, official site</a></li>
+        <li><a href="https://www.beaches.com/turks-caicos/" target="_blank">Beaches Turks &amp; Caicos — official site, incl. unlimited scuba program details</a></li>
+      </ul>
+      <h3>Flights — Google Flights, checked Aug 7, 2026</h3>
+      <ul>
+        <li><a href="https://www.google.com/travel/flights?q=Flights%20from%20Newark%20to%20Punta%20Cana%20on%202027-05-15%20through%202027-05-22%20for%204%20adults" target="_blank">Google Flights — Newark/NYC to Punta Cana, May 15–22, 2027, 4 adults</a></li>
+        <li><a href="https://www.google.com/travel/flights?q=Flights%20from%20Newark%20to%20Liberia%20Costa%20Rica%20on%202027-05-15%20through%202027-05-22%20for%204%20adults" target="_blank">Google Flights — Newark/NYC to Liberia, May 15–22, 2027, 4 adults</a></li>
+        <li><a href="https://www.google.com/travel/flights?q=Flights%20from%20Newark%20to%20Aruba%20on%202027-05-15%20through%202027-05-22%20for%204%20adults" target="_blank">Google Flights — Newark/NYC to Aruba, May 15–22, 2027, 4 adults</a></li>
+        <li><a href="https://www.google.com/travel/flights?q=Flights%20from%20Newark%20to%20Providenciales%20on%202027-05-15%20through%202027-05-22%20for%204%20adults" target="_blank">Google Flights — Newark/NYC to Providenciales, May 15–22, 2027, 4 adults</a></li>
+      </ul>
+      <h3>Snorkeling / scuba conditions</h3>
+      <ul>
+        <li><a href="https://www.billbeardcostarica.com/blog/best-time-to-dive-catalina-islands/" target="_blank">Bill Beard's Costa Rica — Best Time to Dive the Catalina Islands</a></li>
+        <li><a href="https://www.billbeardcostarica.com/blog/when-to-dive-in-costa-rica/" target="_blank">Bill Beard's Costa Rica — Best Time to Dive in Costa Rica overall</a></li>
+        <li><a href="https://www.coralpointdiving.com/En/bayahibe.html" target="_blank">Coral Point Diving — Bayahibe Reef, Catalina Island &amp; Saona snorkel/dive tours</a></li>
+        <li><a href="https://www.godominicanrepublic.com/destinations/bayahibe" target="_blank">Go Dominican Republic — Bayahibe destination overview</a></li>
+        <li><a href="https://www.tripadvisor.com/Attractions-g147247-Activities-c61-t194-Aruba.html" target="_blank">TripAdvisor — Best Aruba Scuba Diving &amp; Snorkeling spots</a></li>
+        <li><a href="https://hauteretreats.com/scuba-diving-in-turks-and-caicos-a-divers-paradise/" target="_blank">Haute Retreats — Scuba Diving in Turks and Caicos: The Luxury Guide</a></li>
+      </ul>
+    </div>
+    <footer class="note">Ask to add another destination to compare (Riviera Maya, Bonaire, etc.), price a specific resort's exact room category, or build this out into a full booking-ready itinerary.</footer>
+  </div>
+
+</div>
+
+<script>
+  // Tabs
+  document.querySelectorAll('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // Cost estimator logic
+  const state = { dest:'dr', tier:'value', nights:6 };
+
+  // Flight totals for 4 adults (best-value pick per destination)
+  const flightCost = { dr: 1580, cr: 2076, aruba: 2089, tci: 1681 };
+  const flightLabel = {
+    dr: 'Arajet, EWR–PUJ nonstop',
+    cr: 'American, 1-stop via CLT/MIA',
+    aruba: 'American, LGA–AUA nonstop',
+    tci: 'Delta, JFK–PLS nonstop'
+  };
+
+  // Per-room, per-night ranges (2 rooms needed) by destination + tier
+  const nightly = {
+    dr: {
+      value:   { name:'Hotel Riu-style budget pick (approx., not researched above)', range:[220,300] },
+      top:     { name:'Dreams La Romana Resort & Spa (4.7★)', range:[300,420] },
+      dive:    { name:'Iberostar Selection Hacienda Dominicus (4.5★)', range:[320,450] },
+      splurge: { name:'⚠️ Casa de Campo Resort & Villas — NOT all-inclusive by default; price shown includes the required Casa Inclusive add-on (4.0★, ultra-luxury/golf)', range:[350,700] }
+    },
+    cr: {
+      value:   { name:'Hotel Riu Palace Costa Rica (4.2★)', range:[280,380] },
+      top:     { name:'The Westin Reserva Conchal (4.5★, confirmed from $598/night)', range:[598,780] },
+      dive:    { name:'Secrets Papagayo Costa Rica (4.5★, confirmed from $475/night)', range:[475,650] },
+      splurge: { name:'Secrets Papagayo Costa Rica — Guanacaste has no higher-end true all-inclusive; Four Seasons/Ritz-Carlton Reserve nearby are luxury but not all-inclusive', range:[475,650] }
+    },
+    aruba: {
+      value:   { name:'Barceló Aruba — All Inclusive (4.2★, confirmed from $469/night)', range:[300,470] },
+      top:     { name:'⚠️ Manchebo Beach Resort & Spa — NOT all-inclusive by default; price shown includes the required AI add-on (4.7★, estimated)', range:[450,650] },
+      dive:    { name:'Tamarijn Aruba All Inclusive (4.1★, estimated — house-reef snorkeling)', range:[300,450] },
+      splurge: { name:'Secrets Baby Beach Aruba (4.2★, confirmed $700–1,627/night, brand new, at Baby Beach)', range:[700,1627] }
+    },
+    tci: {
+      value:   { name:'Alexandra Resort — All-inclusive (4.4★, confirmed $990–1,545/night)', range:[990,1545] },
+      top:     { name:'Blue Haven Resort — All-Inclusive (4.7★, confirmed $1,013–2,478/night)', range:[1013,2478] },
+      dive:    { name:'Beaches Turks & Caicos (4.3★, unlimited scuba included, estimated)', range:[500,900] },
+      splurge: { name:'Ambergris Cay — Private Island All-Inclusive (4.9★, confirmed $2,161–3,000+/night)', range:[2161,3000] }
+    }
+  };
+
+  const transfer = { dr:[120,180], cr:[100,160], aruba:[40,70], tci:[60,100] };
+
+  function fmt(n){ return '$' + Math.round(n).toLocaleString(); }
+
+  function render(){
+    document.querySelectorAll('#destToggle .toggle-btn').forEach(b=>b.classList.toggle('sel', b.dataset.dest===state.dest));
+    document.querySelectorAll('#tierToggle .toggle-btn').forEach(b=>b.classList.toggle('sel', b.dataset.tier===state.tier));
+    document.querySelectorAll('#nightsToggle .toggle-btn').forEach(b=>b.classList.toggle('sel', b.dataset.nights===String(state.nights)));
+
+    const pick = nightly[state.dest][state.tier];
+    const flight = flightCost[state.dest];
+    const t = transfer[state.dest];
+
+    const roomLo = pick.range[0]*2*state.nights;
+    const roomHi = pick.range[1]*2*state.nights;
+
+    const table = document.getElementById('costTable');
+    table.innerHTML = '<tr><th>Line item</th><th class="num">Low</th><th class="num">High</th></tr>' +
+      `<tr><td>Flights, 4 adults (${flightLabel[state.dest]})</td><td class="num">${fmt(flight)}</td><td class="num">${fmt(flight)}</td></tr>` +
+      `<tr><td>Resort, 2 rooms × ${state.nights} nights (${pick.name})</td><td class="num">${fmt(roomLo)}</td><td class="num">${fmt(roomHi)}</td></tr>` +
+      `<tr><td>Airport transfers, round trip (group of 4)</td><td class="num">${fmt(t[0])}</td><td class="num">${fmt(t[1])}</td></tr>`;
+
+    const lo = flight + roomLo + t[0];
+    const hi = flight + roomHi + t[1];
+    document.getElementById('totalRange').textContent = fmt(lo) + ' – ' + fmt(hi);
+    document.getElementById('perPersonRange').textContent = 'per person: ' + fmt(lo/4) + ' – ' + fmt(hi/4);
+
+    const nightLo = pick.range[0]*2;
+    const nightHi = pick.range[1]*2;
+    document.getElementById('marginalNight').textContent = fmt(nightLo) + ' – ' + fmt(nightHi) + '/night';
+  }
+
+  document.getElementById('destToggle').addEventListener('click', e=>{
+    if(e.target.dataset.dest){ state.dest = e.target.dataset.dest; render(); }
+  });
+  document.getElementById('tierToggle').addEventListener('click', e=>{
+    if(e.target.dataset.tier){ state.tier = e.target.dataset.tier; render(); }
+  });
+  document.getElementById('nightsToggle').addEventListener('click', e=>{
+    if(e.target.dataset.nights){ state.nights = Number(e.target.dataset.nights); render(); }
+  });
+
+  render();
+</script>
+</body>
+</html>

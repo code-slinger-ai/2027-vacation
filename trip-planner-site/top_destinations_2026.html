@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Top Destinations for 2026 — Compiled from Leading Travel Guides</title>
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#f6f5f2; --panel:#ffffff; --ink:#1f2430; --muted:#6b7280;
+    --line:#e5e3dd; --accent:#8b5e34; --accent-dark:#5f3f22; --accent-soft:#f1e6d8;
+    --good:#3f7d5c; --good-bg:#e8f3ee; --gold:#c99a3d;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.55;
+  }
+  .wrap{max-width:1080px; margin:0 auto; padding:28px 20px 60px;}
+  header.top{
+    background:linear-gradient(135deg, var(--accent-dark), var(--accent));
+    color:#fff; border-radius:14px; padding:26px 28px; margin-bottom:22px;
+    box-shadow:0 6px 18px rgba(95,63,34,.18);
+  }
+  header.top h1{margin:0 0 6px; font-size:1.5rem; font-weight:700;}
+  header.top .sub{opacity:.92; font-size:.92rem;}
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:20px 22px; margin-bottom:16px; box-shadow:0 1px 3px rgba(0,0,0,.03);
+  }
+  .card h2{margin:0 0 10px; font-size:1.1rem;}
+  .card h2 .src-badge{
+    display:inline-block; font-size:.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.03em;
+    background:var(--accent-soft); color:var(--accent-dark); padding:2px 9px; border-radius:99px; vertical-align:middle; margin-left:8px;
+  }
+  .card p{font-size:.9rem; color:#374151; margin:0 0 10px;}
+  .card p:last-child{margin-bottom:0;}
+  table{width:100%; border-collapse:collapse; font-size:.87rem;}
+  th, td{text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top;}
+  th{color:var(--muted); font-weight:600; font-size:.75rem; text-transform:uppercase; letter-spacing:.03em;}
+  tr:last-child td{border-bottom:none;}
+  .pill{display:inline-block; padding:2px 9px; border-radius:99px; font-size:.7rem; font-weight:700; white-space:nowrap;}
+  .pill.gold{background:#faf1dc; color:#8a6a1f;}
+  .pill.good{background:var(--good-bg); color:var(--good);}
+  .consensus-row{background:var(--good-bg);}
+  .consensus-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(230px,1fr)); gap:14px;}
+  .cdest{
+    background:var(--good-bg); border:1px solid #bfe0cd; border-radius:10px; padding:14px 16px;
+  }
+  .cdest .name{font-weight:700; font-size:.95rem; margin-bottom:4px;}
+  .cdest .why{font-size:.8rem; color:#2c5940; margin-bottom:8px;}
+  .cdest a{
+    font-size:.78rem; font-weight:600; color:var(--good); text-decoration:none; border-bottom:1px solid var(--good);
+  }
+  .src-section h3{
+    font-size:.95rem; margin:0 0 4px; display:flex; align-items:center; gap:8px;
+  }
+  .src-section .src-link{font-size:.78rem; font-weight:600; color:var(--accent-dark); text-decoration:none; margin-bottom:10px; display:inline-block;}
+  .refs{font-size:.82rem;}
+  .refs h3{font-size:.85rem; text-transform:uppercase; letter-spacing:.03em; color:var(--muted); margin:16px 0 8px;}
+  .refs h3:first-child{margin-top:0;}
+  .refs ul{margin:0 0 4px; padding-left:18px;}
+  .refs li{margin-bottom:5px;}
+  .refs a{color:var(--accent-dark);}
+  .banner{
+    background:#fbeee0; border:1px solid #e9cfa6; color:#a15c1f;
+    padding:10px 14px; border-radius:8px; font-size:.82rem; margin-bottom:16px;
+  }
+  .verified{color:var(--muted); font-size:.72rem;}
+  footer.note{text-align:center; color:var(--muted); font-size:.78rem; margin-top:10px;}
+  .tag{display:inline-block; font-size:.68rem; font-weight:700; padding:1px 8px; border-radius:99px; background:#eee; color:#555; margin-right:4px;}
+
+  .starter-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr)); gap:14px;}
+  .scard{
+    background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 18px;
+    display:flex; flex-direction:column;
+  }
+  .scard .src{
+    font-size:.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.03em;
+    color:var(--accent-dark); background:var(--accent-soft); align-self:flex-start; padding:2px 9px; border-radius:99px; margin-bottom:8px;
+  }
+  .scard .type{font-size:.72rem; color:var(--muted); margin-bottom:2px;}
+  .scard h4{margin:0 0 6px; font-size:1rem;}
+  .scard .desc{font-size:.82rem; color:#374151; margin-bottom:10px; flex:1;}
+  .scard .row{display:flex; justify-content:space-between; font-size:.78rem; padding:5px 0; border-top:1px solid var(--line);}
+  .scard .row b{color:var(--muted); font-weight:600;}
+  .scard .cost{font-weight:700; color:var(--accent-dark);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1>🌍 Top Destinations for 2026</h1>
+    <div class="sub">Compiled from five leading travel authorities — Fodor's, Condé Nast Traveler, Travel + Leisure, BBC Travel, and U.S. News — so you can see where the experts agree (and where they don't) before picking your next trip.</div>
+  </header>
+
+  <div class="banner">This is a synthesis, not a copy — each pick below is summarized in our own words with a link back to the original list for full detail. Checked Aug 7, 2026; these "for 2026" lists are typically published each November, so refresh late this year for 2027 picks.</div>
+
+  <div class="card">
+    <h2>🤝 Where the lists agree — and already on your trip list</h2>
+    <p>Five destinations show up on these expert lists <i>and</i> are already in your personal destination tracker — good independent confirmation they're worth the research already done on them.</p>
+    <div class="consensus-grid">
+      <div class="cdest">
+        <div class="name">🇮🇹→ Prague, Czech Republic</div>
+        <div class="why">U.S. News ranked it the #3 best place to visit in the world for 2026.</div>
+        <a href="destination_overview.html#dest-prague">Open your Prague plan →</a>
+      </div>
+      <div class="cdest">
+        <div class="name">🗼 Tokyo, Japan</div>
+        <div class="why">U.S. News ranked it #2 in the world for 2026.</div>
+        <a href="destination_overview.html#dest-tokyo">Open your Tokyo plan →</a>
+      </div>
+      <div class="cdest">
+        <div class="name">🏖️ Mauritius</div>
+        <div class="why">U.S. News ranked it in the world's top 5 for 2026.</div>
+        <a href="destination_overview.html#dest-mauritius">Open your Mauritius plan →</a>
+      </div>
+      <div class="cdest">
+        <div class="name">🌋 Costa Rica</div>
+        <div class="why">Featured on BBC Travel's 20 best places to visit in 2026.</div>
+        <a href="destination_overview.html#dest-costarica">Open your Costa Rica plan →</a>
+      </div>
+      <div class="cdest">
+        <div class="name">🌇 Charleston, SC</div>
+        <div class="why">Named one of U.S. News' top U.S. city picks for 2026.</div>
+        <a href="destination_overview.html#dest-charleston">Open your Charleston plan →</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🌱 Start exploring — top 3 from each source</h2>
+    <p>Not yet detailed in your tracker. Light-weight starter cards — say the word on any of these and it can get the full when-to-go/getting-there/cost-breakdown treatment like the 18 destinations already in your tracker.</p>
+    <div class="starter-grid">
+
+      <div class="scard">
+        <div class="src">Fodor's Go List</div>
+        <div class="type">Caribbean · beach village</div>
+        <h4>Placencia, Belize</h4>
+        <div class="desc">Laid-back peninsula village with barrier-reef access, a quieter alternative to Belize's bigger tourist draws.</div>
+        <div class="row"><b>Best time</b><span>Dec–May (dry season)</span></div>
+        <div class="row"><b>Trip length</b><span>5 nights</span></div>
+        <div class="row"><b>Est. cost (2 people)</b><span class="cost">$2,900–$3,500</span></div>
+      </div>
+
+      <div class="scard">
+        <div class="src">Fodor's Go List</div>
+        <div class="type">Wildlife · conservancy</div>
+        <h4>Ol Pejeta Conservancy, Kenya</h4>
+        <div class="desc">Private rhino sanctuary and Big Five conservancy — pricier and more exclusive than typical Masai Mara/Serengeti safari lodges.</div>
+        <div class="row"><b>Best time</b><span>Jun–Oct dry season</span></div>
+        <div class="row"><b>Trip length</b><span>3 nights</span></div>
+        <div class="row"><b>Est. cost (2 people)</b><span class="cost">$5,500–$7,000</span></div>
+      </div>
+
+      <div class="scard">
+        <div class="src">Fodor's Go List</div>
+        <div class="type">Rural Japan · onsen &amp; scenery</div>
+        <h4>Tohoku, Japan</h4>
+        <div class="desc">Six prefectures of mountains, hot-spring towns, and dramatic seasonal color — Japan without Tokyo/Kyoto's tourist crush.</div>
+        <div class="row"><b>Best time</b><span>Late Apr (cherry blossoms) or mid-Oct–Nov (autumn color)</span></div>
+        <div class="row"><b>Trip length</b><span>5 nights</span></div>
+        <div class="row"><b>Est. cost (2 people)</b><span class="cost">$2,700–$4,700</span></div>
+      </div>
+
+      <div class="scard">
+        <div class="src">Condé Nast Traveler</div>
+        <div class="type">Ski resort</div>
+        <h4>Deer Valley, Utah</h4>
+        <div class="desc">Upscale, skis-only (no snowboarding) resort ~45 min from Salt Lake City — one of the easiest-to-reach major US ski destinations.</div>
+        <div class="row"><b>Best time</b><span>Dec–Mar</span></div>
+        <div class="row"><b>Trip length</b><span>4 nights</span></div>
+        <div class="row"><b>Est. cost (2 people)</b><span class="cost">$3,100–$5,000</span></div>
+      </div>
+
+      <div class="scard">
+        <div class="src">Condé Nast Traveler</div>
+        <div class="type">Megacity · skyline &amp; food</div>
+        <h4>Hong Kong</h4>
+        <div class="desc">Dense, dramatic skyline, dim sum culture, and easy day trips (Macau, outlying islands).</div>
+        <div class="row"><b>Best time</b><span>Oct–Dec</span></div>
+        <div class="row"><b>Trip length</b><span>5 nights</span></div>
+        <div class="row"><b>Est. cost (2 people)</b><span class="cost">$2,850–$4,600</span></div>
+      </div>
+
+      <div class="scard">
+        <div class="src">Condé Nast Traveler</div>
+        <div class="type">Historic · food &amp; museums</div>
+        <h4>Brussels, Belgium</h4>
+        <div class="desc">Grand-Place architecture, world-class museums, and a food scene punching well above the city's size.</div>
+        <div class="row"><b>Best time</b><span>Mar–May, or Dec for Christmas markets</span></div>
+        <div class="row"><b>Trip length</b><span>4 nights</span></div>
+        <div class="row"><b>Est. cost (2 people)</b><span class="cost">$1,670–$2,450</span></div>
+      </div>
+
+      <div class="scard">
+        <div class="src">Travel + Leisure</div>
+        <div class="type">Big-city thrills</div>
+        <h4>Singapore</h4>
+        <div class="desc">Hyper-modern city-state — Gardens by the Bay, hawker-center food, Sentosa Island.</div>
+        <div class="row"><b>Best time</b><span>Feb or Sept (drier, cheaper flights)</span></div>
+        <div class="row"><b>Trip length</b><span>5 nights</span></div>
+        <div class="row"><b>Est. cost (2 people)</b><span class="cost">$2,700–$4,000</span></div>
+      </div>
+
+      <div class="scard">
+        <div class="src">Travel + Leisure</div>
+        <div class="type">Nordic city · culture</div>
+        <h4>Oulu, Finland</h4>
+        <div class="desc">2026 European Capital of Culture — small northern city with a big year of exhibits and events.</div>
+        <div class="row"><b>Best time</b><span>Jun–Aug for outdoors; winter for aurora chances</span></div>
+        <div class="row"><b>Trip length</b><span>4 nights</span></div>
+        <div class="row"><b>Est. cost (2 people)</b><span class="cost">$1,480–$2,400</span></div>
+      </div>
+
+      <div class="scard">
+        <div class="src">Travel + Leisure</div>
+        <div class="type">Beach vibes</div>
+        <h4>Anguilla</h4>
+        <div class="desc">Quiet, upscale Caribbean island — 35 square miles of beaches without the mega-resort crowds.</div>
+        <div class="row"><b>Best time</b><span>Dec–Apr (classic dry season)</span></div>
+        <div class="row"><b>Trip length</b><span>5 nights</span></div>
+        <div class="row"><b>Est. cost (2 people)</b><span class="cost">$3,580–$5,030</span></div>
+      </div>
+
+      <div class="scard">
+        <div class="src">BBC Travel #1</div>
+        <div class="type">Modern desert capital</div>
+        <h4>Abu Dhabi, UAE</h4>
+        <div class="desc">Louvre Abu Dhabi, Sheikh Zayed Grand Mosque, and desert safaris — quieter and more culture-forward than Dubai.</div>
+        <div class="row"><b>Best time</b><span>Oct–Apr</span></div>
+        <div class="row"><b>Trip length</b><span>4 nights</span></div>
+        <div class="row"><b>Est. cost (2 people)</b><span class="cost">$2,020–$3,550</span></div>
+      </div>
+
+      <div class="scard">
+        <div class="src">BBC Travel #2</div>
+        <div class="type">North Africa · emerging</div>
+        <h4>Algeria</h4>
+        <div class="desc">Sahara dunes, Roman ruins, and a coastline barely touched by mass tourism — genuinely off the beaten path.</div>
+        <div class="row"><b>Best time</b><span>Apr–May or Oct–Nov</span></div>
+        <div class="row"><b>Trip length</b><span>7 nights</span></div>
+        <div class="row"><b>Est. cost (2 people)</b><span class="cost">$2,330–$3,750</span></div>
+      </div>
+
+      <div class="scard">
+        <div class="src">BBC Travel #3</div>
+        <div class="type">Wine region</div>
+        <h4>Colchagua Valley, Chile</h4>
+        <div class="desc">Chile's premier wine region, ~2 hours from Santiago — vineyard stays, tastings, and harvest-season festivals.</div>
+        <div class="row"><b>Best time</b><span>Sept–Apr; harvest festivals Mar–Apr</span></div>
+        <div class="row"><b>Trip length</b><span>3 nights (pairs with Santiago)</span></div>
+        <div class="row"><b>Est. cost (2 people)</b><span class="cost">$1,810–$3,040</span></div>
+      </div>
+
+      <div class="scard">
+        <div class="src">US News #1 world</div>
+        <div class="type">Classic historic city</div>
+        <h4>Rome, Italy</h4>
+        <div class="desc">Its first #1 U.S. News finish since 2018 — Colosseum, Vatican, and a city built for aimless wandering.</div>
+        <div class="row"><b>Best time</b><span>Apr–May or Sept–Oct</span></div>
+        <div class="row"><b>Trip length</b><span>5 nights</span></div>
+        <div class="row"><b>Est. cost (2 people)</b><span class="cost">$2,060–$3,620</span></div>
+      </div>
+
+      <div class="scard">
+        <div class="src">US News #4 world</div>
+        <div class="type">Mountains · hiking or ski</div>
+        <h4>Swiss Alps</h4>
+        <div class="desc">Postcard peaks, scenic trains, and a hiking-or-skiing trip depending entirely on which season you pick.</div>
+        <div class="row"><b>Best time</b><span>Jun–Sept hiking; Dec–Mar skiing</span></div>
+        <div class="row"><b>Trip length</b><span>6 nights</span></div>
+        <div class="row"><b>Est. cost (2 people)</b><span class="cost">$2,760–$4,600</span></div>
+      </div>
+
+      <div class="scard">
+        <div class="src">US News #1 US park</div>
+        <div class="type">Natural wonder</div>
+        <h4>Grand Canyon National Park</h4>
+        <div class="desc">U.S. News' top-ranked domestic park for 2026 — rim viewpoints, hiking, and (if you're up for it) a mule ride to the bottom.</div>
+        <div class="row"><b>Best time</b><span>Mar–May or late Aug–Sept</span></div>
+        <div class="row"><b>Trip length</b><span>4 nights</span></div>
+        <div class="row"><b>Est. cost (2 people)</b><span class="cost">$1,320–$2,480</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="card src-section">
+    <h3>Fodor's — <span class="pill gold">The Go List 2026</span></h3>
+    <a class="src-link" href="https://www.fodors.com/go-list/2026" target="_blank">fodors.com/go-list/2026 ↗</a>
+    <p>26 picks skewing toward under-the-radar and "look again" destinations rather than the obvious hits — Fodor's pairs this with a "No List" of overvisited spots worth reconsidering (Mexico City and Glacier National Park made that list for 2026).</p>
+    <table>
+      <tr><th>Destination</th><th>Why it's on the list</th></tr>
+      <tr><td>Placencia, Belize</td><td>Laid-back Caribbean coast village, a quieter alternative to Belize's bigger tourist draws</td></tr>
+      <tr><td>Ol Pejeta Conservancy, Kenya</td><td>Wildlife conservancy and rhino sanctuary</td></tr>
+      <tr><td>Tohoku region, Japan (6 prefectures)</td><td>Spectacular scenery without Japan's typical tourist crush</td></tr>
+      <tr><td>Nuuk, Greenland</td><td>New nonstop US service in 2026 (United, plus expanding Icelandair/Air Greenland routes)</td></tr>
+      <tr><td>Keene Valley, NY / Coupeville, WA / Indio, CA</td><td>Fodor's US picks — Adirondacks gateway, Whidbey Island waterfront, and Coachella Valley desert town</td></tr>
+      <tr><td>Buncombe County, NC / Key West, FL / Martha's Vineyard, MA</td><td>Additional US picks rounding out the list</td></tr>
+    </table>
+  </div>
+
+  <div class="card src-section">
+    <h3>Condé Nast Traveler — <span class="pill gold">Best Places to Go 2026</span></h3>
+    <a class="src-link" href="https://www.cntraveler.com/" target="_blank">cntraveler.com ↗</a>
+    <p>Leans toward trending cities and a few standout new experiences launching in 2026.</p>
+    <table>
+      <tr><th>Destination</th><th>Why it's on the list</th></tr>
+      <tr><td>Deer Valley, UT</td><td>Ski destination pick</td></tr>
+      <tr><td>Hong Kong</td><td>Trending big-city pick</td></tr>
+      <tr><td>Brussels, Belgium</td><td>Called out for its main square, food, and museums</td></tr>
+      <tr><td>East Coast of Barbados</td><td>Quiet, rural counterpoint to the island's busier west coast</td></tr>
+      <tr><td>Uluṟu–Kata Tjuṯa Signature Walk, Australia</td><td>New luxury 4-night, 33.5-mile guided trek launching April 2026</td></tr>
+    </table>
+  </div>
+
+  <div class="card src-section">
+    <h3>Travel + Leisure — <span class="pill gold">50 Best Places to Travel 2026</span></h3>
+    <a class="src-link" href="https://www.travelandleisure.com/" target="_blank">travelandleisure.com ↗</a>
+    <p>Organized into seven categories (Beach Vibes, Big City Thrills, Adventure, Food &amp; Drink, Moments on the Water, Cultural Immersion, Nature Lovers), with several picks tied to 2026's big events — the FIFA World Cup, Winter Olympics, and America's 250th anniversary.</p>
+    <table>
+      <tr><th>Destination</th><th>Category / why</th></tr>
+      <tr><td>Singapore</td><td>Big City Thrills</td></tr>
+      <tr><td>Oulu, Finland</td><td>2026 European Capital of Culture</td></tr>
+      <tr><td>Anguilla</td><td>Beach Vibes</td></tr>
+      <tr><td>Alberta, Canada</td><td>Nature Lovers — glacial lakes, mountains, wildlife</td></tr>
+      <tr><td>Philadelphia, PA</td><td>Food &amp; Drink — one of only two US cities on the culinary list, tied to America250</td></tr>
+      <tr><td>Carlsbad, CA</td><td>Food &amp; Drink</td></tr>
+      <tr><td>Malaysia, Taipei, Mongolia, Sri Lanka, Okinawa</td><td>The five other Asia picks alongside Singapore</td></tr>
+    </table>
+  </div>
+
+  <div class="card src-section">
+    <h3>BBC Travel — <span class="pill gold">20 Best Places to Travel 2026</span></h3>
+    <a class="src-link" href="https://www.bbc.com/travel" target="_blank">bbc.com/travel ↗</a>
+    <p>Framed around positive impact — places chosen for benefiting local communities, the environment, or cultural preservation. This is the full list of 20.</p>
+    <table>
+      <tr><th>#</th><th>Destination</th></tr>
+      <tr><td>1</td><td>Abu Dhabi, UAE</td></tr>
+      <tr><td>2</td><td>Algeria</td></tr>
+      <tr><td>3</td><td>Colchagua Valley, Chile</td></tr>
+      <tr><td>4</td><td>Cook Islands</td></tr>
+      <tr><td>5</td><td>Costa Rica <span class="pill good">On your list</span></td></tr>
+      <tr><td>6</td><td>Hebrides, Scotland</td></tr>
+      <tr><td>7</td><td>Ishikawa, Japan</td></tr>
+      <tr><td>8</td><td>Komodo Islands, Indonesia</td></tr>
+      <tr><td>9</td><td>Loreto, Baja California Sur, Mexico</td></tr>
+      <tr><td>10</td><td>Montenegro</td></tr>
+      <tr><td>11</td><td>Oregon Coast, USA</td></tr>
+      <tr><td>12</td><td>Oulu, Finland</td></tr>
+      <tr><td>13</td><td>Philadelphia, USA</td></tr>
+      <tr><td>14</td><td>Phnom Penh, Cambodia</td></tr>
+      <tr><td>15</td><td>Guimarães, Portugal</td></tr>
+      <tr><td>16</td><td>Samburu, Kenya</td></tr>
+      <tr><td>17</td><td>Santo Domingo, Dominican Republic</td></tr>
+      <tr><td>18</td><td>Slocan Valley, Canada</td></tr>
+      <tr><td>19</td><td>Uluru, Australia</td></tr>
+      <tr><td>20</td><td>Uruguay</td></tr>
+    </table>
+  </div>
+
+  <div class="card src-section">
+    <h3>U.S. News — <span class="pill gold">World's Best Vacations 2026</span></h3>
+    <a class="src-link" href="https://travel.usnews.com/rankings/worlds-best-vacations/" target="_blank">travel.usnews.com/rankings/worlds-best-vacations ↗</a>
+    <p>Scored across 10 categories (sights, culture, food, nightlife, adventure, romance, and more) using both editorial and reader input — the most "ranked" of the five lists rather than a curated editorial pick.</p>
+    <table>
+      <tr><th>Rank</th><th>Destination</th></tr>
+      <tr><td>1</td><td>Rome, Italy — its first #1 finish since 2018</td></tr>
+      <tr><td>2</td><td>Tokyo, Japan <span class="pill good">On your list</span></td></tr>
+      <tr><td>3</td><td>Prague, Czech Republic <span class="pill good">On your list</span></td></tr>
+      <tr><td>4</td><td>Swiss Alps</td></tr>
+      <tr><td>5</td><td>Mauritius <span class="pill good">On your list</span></td></tr>
+    </table>
+    <p style="margin-top:12px;"><b>US-specific:</b> Grand Canyon National Park topped the domestic ranking, followed by Glacier, Zion, Yosemite, Yellowstone, and Grand Teton. Top US city picks included Savannah, Washington D.C., New York City, San Francisco, Boston, Seattle, and Charleston. Only Maui, Glacier, and Yellowstone cracked the global top 30.</p>
+  </div>
+
+  <section class="card refs">
+    <h2 style="margin-bottom:8px;">Sources</h2>
+    <ul>
+      <li><a href="https://www.fodors.com/go-list/2026" target="_blank">Fodor's — The Go List 2026</a></li>
+      <li><a href="https://www.prnewswire.com/news-releases/fodors-travel-reveals-2026-go-and-no-lists-discover-hidden-gems-rethink-overvisited-spots-like-mexico-city-and-glacier-national-park-302619436.html" target="_blank">Fodor's Travel (PR Newswire) — 2026 Go and No Lists announcement</a></li>
+      <li><a href="https://www.today.com/video/see-conde-nast-traveler-s-list-of-best-places-to-visit-in-2026-255294533523" target="_blank">TODAY — Condé Nast Traveler's Best Places to Visit in 2026</a></li>
+      <li><a href="https://www.luxurytravelmagazine.com/news-articles/travel-leisure-announces-the-50-best-places-to-travel-in-2026" target="_blank">Luxury Travel Magazine — Travel + Leisure's 50 Best Places to Travel in 2026</a></li>
+      <li><a href="https://www.timeout.com/news/the-20-best-places-to-travel-in-2026-according-to-the-bbc-from-finland-to-philadelphia-121725" target="_blank">Time Out — BBC's 20 Best Places to Travel in 2026</a></li>
+      <li><a href="https://www.prnewswire.com/news-releases/us-news-reveals-the-2026-best-vacations-rankings-302637507.html" target="_blank">U.S. News (PR Newswire) — 2026 Best Vacations Rankings</a></li>
+      <li><a href="https://travel.usnews.com/rankings/worlds-best-vacations/" target="_blank">U.S. News Travel — 30 World's Best Places to Visit for 2026</a></li>
+    </ul>
+  </section>
+
+  <footer class="note">Ask to cross-check any of these against your <a href="destination_overview.html" style="color:var(--accent-dark);">destination tracker</a>, or to research a new one and add it there.</footer>
+</div>
+</body>
+</html>

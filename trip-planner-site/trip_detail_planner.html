@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trip Detail Planner — Purdue University Fall Trip</title>
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#f6f5f2; --panel:#ffffff; --ink:#1f2430; --muted:#6b7280;
+    --line:#e5e3dd; --accent:#8b5e34; --accent-dark:#5f3f22; --accent-soft:#f1e6d8;
+    --good:#3f7d5c; --good-bg:#e8f3ee; --warn:#a15c1f; --warn-bg:#fbeee0;
+    --bad:#b0432f; --bad-bg:#fbe9e5;
+    --gold:#c99a3d;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5;
+  }
+  .wrap{max-width:1080px; margin:0 auto; padding:28px 20px 60px;}
+  header.top{
+    background:linear-gradient(135deg, var(--accent-dark), var(--accent));
+    color:#fff; border-radius:14px; padding:26px 28px; margin-bottom:22px;
+    box-shadow:0 6px 18px rgba(95,63,34,.18);
+  }
+  header.top h1{margin:0 0 6px; font-size:1.55rem; font-weight:700;}
+  header.top .sub{opacity:.92; font-size:.95rem;}
+  header.top .meta{
+    display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:14px; font-size:.85rem;
+  }
+  header.top .meta span b{display:block; font-size:.7rem; text-transform:uppercase; letter-spacing:.04em; opacity:.75; font-weight:600;}
+  .tabs{
+    display:flex; gap:6px; flex-wrap:wrap; margin-bottom:18px; border-bottom:2px solid var(--line); padding-bottom:0;
+  }
+  .tab-btn{
+    background:none; border:none; padding:10px 16px; font-size:.92rem; font-weight:600;
+    color:var(--muted); cursor:pointer; border-bottom:3px solid transparent; margin-bottom:-2px;
+    transition:.15s;
+  }
+  .tab-btn:hover{color:var(--accent-dark);}
+  .tab-btn.active{color:var(--accent-dark); border-bottom-color:var(--accent);}
+  .panel{display:none; animation:fade .2s ease;}
+  .panel.active{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:20px 22px; margin-bottom:16px; box-shadow:0 1px 3px rgba(0,0,0,.03);
+  }
+  .card h2{margin:0 0 4px; font-size:1.05rem;}
+  .card h2 .icon{margin-right:6px;}
+  .card .hint{color:var(--muted); font-size:.82rem; margin-bottom:14px;}
+  table{width:100%; border-collapse:collapse; font-size:.88rem;}
+  th, td{text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top;}
+  th{color:var(--muted); font-weight:600; font-size:.78rem; text-transform:uppercase; letter-spacing:.03em;}
+  tr:last-child td{border-bottom:none;}
+  .num{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .pill{
+    display:inline-block; padding:2px 9px; border-radius:99px; font-size:.72rem; font-weight:700;
+  }
+  .pill.good{background:var(--good-bg); color:var(--good);}
+  .pill.warn{background:var(--warn-bg); color:var(--warn);}
+  .pill.bad{background:var(--bad-bg); color:var(--bad);}
+  .pill.gold{background:#faf1dc; color:#8a6a1f;}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  @media(max-width:720px){.grid2{grid-template-columns:1fr;}}
+  .opt-row{
+    display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--line);
+  }
+  .opt-row:last-child{border-bottom:none;}
+  .opt-row .label{font-weight:600; font-size:.9rem;}
+  .opt-row .desc{color:var(--muted); font-size:.78rem; margin-top:2px;}
+  .opt-row .price{font-weight:700; font-size:1rem; white-space:nowrap; margin-left:12px;}
+  select, input[type=radio]{accent-color:var(--accent);}
+  .toggle-group{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;}
+  .toggle-btn{
+    border:1.5px solid var(--line); background:#fff; padding:8px 14px; border-radius:8px;
+    cursor:pointer; font-size:.85rem; font-weight:600; color:var(--ink);
+  }
+  .toggle-btn.sel{border-color:var(--accent); background:var(--accent-soft); color:var(--accent-dark);}
+  .total-box{
+    background:var(--accent-soft); border:1px solid #e2cfa9; border-radius:10px; padding:16px 20px;
+    display:flex; justify-content:space-between; align-items:center; margin-top:8px;
+  }
+  .total-box .amt{font-size:1.6rem; font-weight:800; color:var(--accent-dark);}
+  .total-box .lbl{font-size:.8rem; color:var(--muted);}
+  .refs{font-size:.82rem;}
+  .refs h3{font-size:.85rem; text-transform:uppercase; letter-spacing:.03em; color:var(--muted); margin:18px 0 8px;}
+  .refs h3:first-child{margin-top:0;}
+  .refs ul{margin:0 0 4px; padding-left:18px;}
+  .refs li{margin-bottom:5px;}
+  .refs a{color:var(--accent-dark);}
+  .verified{color:var(--muted); font-size:.72rem; margin-left:6px;}
+  .banner{
+    background:var(--warn-bg); border:1px solid #e9cfa6; color:var(--warn);
+    padding:10px 14px; border-radius:8px; font-size:.82rem; margin-bottom:16px;
+  }
+  .cmp-best{background:var(--good-bg) !important;}
+  footer.note{
+    text-align:center; color:var(--muted); font-size:.78rem; margin-top:26px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1>🍂 Fall Trip to Purdue University</h1>
+    <div class="sub">Glen Rock, NJ → West Lafayette, IN — Thursday afternoon departure, Sunday return, 2 travelers</div>
+    <div class="meta">
+      <span><b>Nights</b>3 (Thu–Sun)</span>
+      <span><b>Party</b>2 adults</span>
+      <span><b>Primary airport pair</b>EWR ⇄ IND</span>
+      <span><b>Data last checked</b>Aug 3, 2026</span>
+    </div>
+  </header>
+
+  <div class="banner">Costs below are researched estimates from live travel-site listings and route averages, not locked fares. Re-run this search close to booking — flight and hotel prices shift daily, especially for football-weekend dates.</div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="overview">Overview</button>
+    <button class="tab-btn" data-tab="transport">Transportation</button>
+    <button class="tab-btn" data-tab="lodging">Lodging</button>
+    <button class="tab-btn" data-tab="events">Events</button>
+    <button class="tab-btn" data-tab="cost">Cost Estimator</button>
+    <button class="tab-btn" data-tab="compare">Compare Dates</button>
+    <button class="tab-btn" data-tab="refs">References</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div class="panel active" id="overview">
+    <div class="card">
+      <h2>Trip shape</h2>
+      <p style="font-size:.92rem;">Depart Glen Rock late Thursday afternoon, fly Newark (EWR) → Indianapolis (IND), drive ~65 miles / 1 hr 15 min to West Lafayette. Three nights near campus, return Sunday. West Lafayette has no major commercial airport of its own — every plan routes through Indianapolis or, as a fallback comparison, Chicago.</p>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2>Best all-around pick</h2>
+        <p style="font-size:.9rem;">Fly into <b>Indianapolis</b>, rent a car. Costs a bit more than the shuttle, but gives you a car for campus, restaurants, and side trips all weekend — see the Cost Estimator tab to compare against shuttle/rideshare.</p>
+      </div>
+      <div class="card">
+        <h2>Best time to go</h2>
+        <p style="font-size:.9rem;">Mid-to-late October for peak fall color (Purdue's campus — 11,000+ trees — is ranked among the best fall-foliage campuses nationally). See <b>Compare Dates</b> for how a foliage-only weekend stacks up against football/Family-Weekend dates on price.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRANSPORTATION -->
+  <div class="panel" id="transport">
+    <div class="card">
+      <h2>✈️ Flights — Indianapolis, live prices for Oct 8–11</h2>
+      <div class="hint">Pulled live from Google Flights on Aug 3, 2026 for Thu Oct 8 → Sun Oct 11, 2026, nonstop only, sorted by price. Times shown are the Thursday outbound leg; round-trip total already includes the Sunday return. Google flagged this weekend as "currently high" — re-check closer to booking.</div>
+      <table>
+        <tr><th>Airline</th><th>Route</th><th>Thu departure</th><th class="num">Per person RT</th><th class="num">2 people RT</th></tr>
+        <tr>
+          <td>Delta</td><td>JFK–IND nonstop</td><td>1:55pm → 4:26pm <span class="pill good">Cheapest</span></td>
+          <td class="num">$279</td><td class="num"><b>$558</b></td>
+        </tr>
+        <tr>
+          <td>Delta</td><td>LGA–IND nonstop</td><td>5:50pm → 8:12pm <span class="pill good">Best late-afternoon value</span></td>
+          <td class="num">$324</td><td class="num"><b>$648</b></td>
+        </tr>
+        <tr>
+          <td>United <span class="pill gold">Preferred</span></td><td>EWR–IND nonstop</td><td>7:39pm → 9:59pm (evening, not quite afternoon)</td>
+          <td class="num">$319</td><td class="num"><b>$638</b></td>
+        </tr>
+        <tr>
+          <td>American</td><td>LGA–IND nonstop</td><td>5:46pm → 8:06pm</td>
+          <td class="num">$359</td><td class="num"><b>$718</b></td>
+        </tr>
+        <tr>
+          <td>United <span class="pill gold">Preferred</span></td><td>EWR–IND nonstop</td><td>4:00pm → 6:09pm — true late-afternoon EWR departure</td>
+          <td class="num">$529</td><td class="num"><b>$1,058</b></td>
+        </tr>
+      </table>
+      <p class="hint" style="margin-top:10px;"><b>Bottom line for this weekend:</b> United's only nonstop that actually leaves EWR in the late afternoon (4:00pm) runs $1,058 for two — the priciest option here by far. United's 7:39pm nonstop is a much better deal ($638 for two) if "evening" still works. If you're open to LGA instead of EWR, Delta's 5:50pm nonstop at $648 for two is a near-identical late-afternoon departure for $410 less than United's 4pm flight. Delta's early-afternoon JFK flight (1:55pm) is the cheapest nonstop overall at $558 for two.</p>
+      <p class="hint">Spirit (also nonstop on EWR–IND) doesn't list fares through Google Flights — check spirit.com directly if you want that budget option priced for these exact dates.</p>
+      <p class="hint">Google's own price-insight tool flagged Oct 8–11 as a high-price window and suggested Oct 10–13 for as low as $200/person round trip — worth knowing if your dates have any flexibility, though that shifts off the Thu–Sun pattern.</p>
+    </div>
+
+    <div class="card">
+      <h2>✈️ Flights — Indianapolis, live prices for Oct 22–25 <span class="pill gold">No home game — foliage-only weekend</span></h2>
+      <div class="hint">Pulled live from Google Flights on Aug 3, 2026 for Thu Oct 22 → Sun Oct 25, 2026, nonstop only. Purdue has no home game this weekend, so it's the closest thing to a pure fall-color trip in the comparison set.</div>
+      <table>
+        <tr><th>Airline</th><th>Route</th><th>Thu departure</th><th class="num">Per person RT</th><th class="num">2 people RT</th></tr>
+        <tr>
+          <td>Delta</td><td>LGA–IND nonstop</td><td>7:50pm → 10:12pm <span class="pill good">Cheapest</span></td>
+          <td class="num">$279</td><td class="num"><b>$558</b></td>
+        </tr>
+        <tr>
+          <td>American</td><td>LGA–IND nonstop</td><td>5:46pm → 8:06pm <span class="pill good">Best late-afternoon value</span></td>
+          <td class="num">$319</td><td class="num"><b>$638</b></td>
+        </tr>
+        <tr>
+          <td>Delta</td><td>LGA–IND nonstop</td><td>5:50pm → 8:12pm</td>
+          <td class="num">$324</td><td class="num"><b>$648</b></td>
+        </tr>
+        <tr>
+          <td>United <span class="pill gold">Preferred</span></td><td>EWR–IND nonstop</td><td>7:39pm → 9:59pm (evening)</td>
+          <td class="num">$438</td><td class="num"><b>$876</b></td>
+        </tr>
+        <tr>
+          <td>United <span class="pill gold">Preferred</span></td><td>EWR–IND nonstop</td><td>4:00pm or 5:40pm — true late-afternoon EWR departure</td>
+          <td class="num">$691</td><td class="num"><b>$1,382</b></td>
+        </tr>
+      </table>
+      <p class="hint" style="margin-top:10px;"><b>Bottom line for this weekend:</b> United's late-afternoon EWR nonstops are even pricier than the Oct 8–11 weekend — $1,382 for two. United's evening 7:39pm flight is more reasonable at $876 for two but still the most expensive "normal" option. Delta and American out of LGA are $558–$648 for two at similarly late departure times — meaningfully cheaper than United on this exact weekend.</p>
+      <p class="hint">A one-stop Frontier itinerary (EWR–IND via Dallas, 1:30pm–9:20pm, 7hr50m) showed as low as $225/person — flagged here for completeness, but the long backtracking layover makes it impractical for a Thursday-evening arrival.</p>
+    </div>
+
+    <div class="card">
+      <h2>✈️ Flights — straight into LAF (Purdue University Airport) <span class="pill warn">Not recommended</span></h2>
+      <div class="hint">LAF sits a few minutes from campus, so flying here would eliminate the IND-to-West-Lafayette drive entirely. Live Google Flights check for Thu Oct 22 → Sun Oct 25, 2026 (checked Aug 3, 2026) found only 3 itineraries total — all United Express (operated by SkyWest), all routed through Chicago O'Hare, none nonstop.</div>
+      <table>
+        <tr><th>Route</th><th>Thu departure → arrival</th><th>Total travel time</th><th class="num">Per person RT</th><th class="num">2 people RT</th></tr>
+        <tr>
+          <td>LGA–LAF, 1 stop (ORD, 1h20m)</td><td>9:10am → 2:15pm <span class="pill good">Cheapest</span></td><td>5h05m</td>
+          <td class="num">$314</td><td class="num"><b>$628</b></td>
+        </tr>
+        <tr>
+          <td>EWR–LAF, 1 stop (ORD, 1h21m)</td><td>9:10am → 2:15pm</td><td>5h05m</td>
+          <td class="num">$350</td><td class="num"><b>$700</b></td>
+        </tr>
+        <tr>
+          <td>LGA–LAF, 1 stop (ORD, 47m)</td><td>7:29pm → 11:59pm</td><td>4h30m</td>
+          <td class="num">$400</td><td class="num"><b>$800</b></td>
+        </tr>
+      </table>
+      <p class="hint" style="margin-top:10px;"><b>Why this doesn't fit:</b> none of the three options actually depart in the late afternoon — it's an early-morning departure (9:10am, landing early afternoon) or a red-eye-ish evening departure that lands at nearly midnight. The connection also stretches total travel time to 4.5–5 hours each way, versus ~2h10m nonstop into IND. You'd save the ~65-mile drive and the $90–285 in ground transport, but the flight itself costs $70–250 more per couple and eats 2+ extra hours each way — a net wash at best, and worse if you actually want a late-Thursday-afternoon departure.</p>
+    </div>
+
+    <div class="card">
+      <h2>✈️ Flights — Chicago (comparison)</h2>
+      <div class="hint">EWR/LGA ⇄ ORD or MDW, round trip, 2 travelers.</div>
+      <table>
+        <tr><th>Item</th><th>Notes</th><th class="num">Est. cost</th></tr>
+        <tr><td>Round-trip fare, economy</td><td>More nonstop competition than the IND route; typically runs a bit cheaper.</td><td class="num">$270–$500 total</td></tr>
+      </table>
+      <p class="hint" style="margin-top:10px;">Trade-off: Chicago is ~120–130 miles from West Lafayette (about 2.5 hrs drive) vs. ~65 miles from Indianapolis — the airfare savings can be offset by longer ground transport.</p>
+    </div>
+
+    <div class="card">
+      <h2>🚗 Ground transport from the airport — compare options</h2>
+      <div class="hint">All options priced for 2 people, round trip, from Indianapolis (IND) unless noted.</div>
+      <div class="opt-row">
+        <div><div class="label">Rental car (economy/SUV, 3-day weekend rate) <span class="pill good">Most flexible</span></div><div class="desc">~$65–$85/day + ~$20–30 gas. Gives you a car for campus, dinners, and day trips all weekend.</div></div>
+        <div class="price">$230–$285</div>
+      </div>
+      <div class="opt-row">
+        <div><div class="label">Scheduled shuttle (GO Express / Lafayette Limo) <span class="pill gold">Cheapest</span></div><div class="desc">Shared van, IND ⇄ West Lafayette, ~9 daily departures. $25–$45/person round trip depending on operator/booking method. No car once you're there.</div></div>
+        <div class="price">$90–$130</div>
+      </div>
+      <div class="opt-row">
+        <div><div class="label">Uber/Lyft <span class="pill warn">Least flexible for the price</span></div><div class="desc">~$100 one-way (UberX) per RideGuru estimate → ~$200 round trip for one car (fits 2 people) — but you'll need additional local rides all weekend, which typically adds $60–150+ more.</div></div>
+        <div class="price">$200 + local rides</div>
+      </div>
+      <div class="opt-row">
+        <div><div class="label">Shuttle from Chicago O'Hare (if flying into ORD instead)</div><div class="desc">Lafayette Limo O'Hare route: $55 one-way / $110 round trip per person.</div></div>
+        <div class="price">$220 for 2</div>
+      </div>
+      <p class="hint" style="margin-top:12px;"><b>Takeaway:</b> the shuttle is cheapest by a wide margin but locks you into a fixed schedule and no local mobility. The rental car costs ~$140–195 more than the shuttle but pays for itself if you'll want to eat off-campus, drive to a game, or explore beyond walking distance from the hotel.</p>
+    </div>
+  </div>
+
+  <!-- LODGING -->
+  <div class="panel" id="lodging">
+    <div class="card">
+      <h2>🏨 Hotels near Purdue / West Lafayette</h2>
+      <div class="hint">3 nights (Thu–Sun), 1 room, 2 adults. Rates swing hard around football and Family Weekend dates — see Compare Dates.</div>
+      <table>
+        <tr><th>Hotel</th><th>Style</th><th class="num">Typical / night</th><th class="num">Event-weekend / night</th></tr>
+        <tr><td>Hampton Inn & Suites West Lafayette</td><td>Standard, near campus</td><td class="num">$150–$220</td><td class="num">$280–$350+</td></tr>
+        <tr><td>Home2 Suites by Hilton West Lafayette</td><td>Suite, kitchenette</td><td class="num">$160–$230</td><td class="num">$290–$360+</td></tr>
+        <tr><td>TownePlace Suites by Marriott</td><td>Extended-stay suite</td><td class="num">$150–$210</td><td class="num">$270–$340+</td></tr>
+        <tr><td>The Union Club Hotel (on campus, Autograph Collection)</td><td>Premium, walk to everything</td><td class="num">$260–$340</td><td class="num">$400–$500+</td></tr>
+      </table>
+      <p class="hint" style="margin-top:10px;">Purdue's own communications have noted Family Weekend rates exceeding $500/night at some properties — book those dates as early as possible.</p>
+    </div>
+  </div>
+
+  <!-- EVENTS -->
+  <div class="panel" id="events">
+    <div class="card">
+      <h2>🏈 Purdue home football — 2026 season</h2>
+      <table>
+        <tr><th>Date</th><th>Opponent</th><th>Notes</th></tr>
+        <tr><td>Sept 5</td><td>Indiana State</td><td>Season opener</td></tr>
+        <tr><td>Sept 12</td><td>Wake Forest</td><td></td></tr>
+        <tr><td>Oct 10</td><td>Minnesota</td><td>Good fall-foliage timing, no marquee-event crowding</td></tr>
+        <tr><td>Oct 17</td><td>Washington</td><td>Coincides with Fall Family Weekend (Oct 16–18)</td></tr>
+        <tr><td>Nov 7</td><td>Maryland</td><td><span class="pill gold">Homecoming</span></td></tr>
+        <tr><td>Nov 21</td><td>Wisconsin</td><td></td></tr>
+        <tr><td>Nov 28</td><td>Indiana</td><td>Old Oaken Bucket rivalry game</td></tr>
+      </table>
+      <p class="hint" style="margin-top:10px;">Exact kickoff times/TV assignments are announced closer to each date. Game tickets aren't included in the cost estimates below — expect roughly $40–$120+/ticket on the secondary market depending on opponent and demand.</p>
+    </div>
+    <div class="card">
+      <h2>🍁 Fall foliage</h2>
+      <p style="font-size:.9rem;">Purdue's campus (11,000+ trees) has been ranked among the top college campuses for fall color nationally. <b>Mid-to-late October</b> is the sweet spot — by early November most trees are largely bare.</p>
+    </div>
+  </div>
+
+  <!-- COST ESTIMATOR -->
+  <div class="panel" id="cost">
+    <div class="card">
+      <h2>Interactive cost estimator</h2>
+      <div class="hint">Pick a departure airport and a ground-transport mode to see the estimated total for 2 travelers, 3 nights, standard (non-event) hotel rate.</div>
+      <div style="margin-bottom:14px;">
+        <div style="font-size:.8rem; font-weight:700; color:var(--muted); margin-bottom:6px;">FLY INTO</div>
+        <div class="toggle-group" id="airportToggle">
+          <button class="toggle-btn sel" data-airport="ind">Indianapolis (IND)</button>
+          <button class="toggle-btn" data-airport="ord">Chicago (ORD/MDW)</button>
+        </div>
+        <div style="font-size:.8rem; font-weight:700; color:var(--muted); margin:10px 0 6px;">GROUND TRANSPORT</div>
+        <div class="toggle-group" id="groundToggle">
+          <button class="toggle-btn sel" data-ground="car">Rental car</button>
+          <button class="toggle-btn" data-ground="shuttle">Shuttle</button>
+          <button class="toggle-btn" data-ground="uber">Uber/Lyft</button>
+        </div>
+        <div style="font-size:.8rem; font-weight:700; color:var(--muted); margin:10px 0 6px;">HOTEL TIER</div>
+        <div class="toggle-group" id="hotelToggle">
+          <button class="toggle-btn sel" data-hotel="standard">Standard (Hampton/Home2/TownePlace)</button>
+          <button class="toggle-btn" data-hotel="premium">On-campus premium (Union Club)</button>
+        </div>
+      </div>
+      <table id="costTable">
+        <tr><th>Line item</th><th class="num">Low</th><th class="num">High</th></tr>
+      </table>
+      <div class="total-box">
+        <div><div class="lbl">Estimated total — 2 travelers, 3 nights</div></div>
+        <div class="amt" id="totalRange">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPARE DATES -->
+  <div class="panel" id="compare">
+    <div class="card">
+      <h2>Compare fall weekends</h2>
+      <div class="hint">Thursday-out / Sunday-return, 2 travelers, IND flights + rental car + standard hotel. Oct 8–11 and Oct 22–25 flight figures are live Google Flights data (checked Aug 3, 2026); Sept 10–13, Oct 15–18, and Nov 5–8 flight figures are route-level estimates — see Transportation tab for the live breakdowns.</div>
+      <table>
+        <tr>
+          <th>Weekend</th><th>Why go</th><th class="num">Flights</th><th class="num">Hotel (3 nt)</th><th class="num">Car rental</th><th class="num">Est. total</th>
+        </tr>
+        <tr>
+          <td>Sept 10–13</td><td>Wake Forest game, warm weather, shoulder pricing</td>
+          <td class="num">$300–460</td><td class="num">$480–570</td><td class="num">$230–260</td>
+          <td class="num"><b>$1,010–1,290</b></td>
+        </tr>
+        <tr>
+          <td>Oct 8–11 <span class="pill good">Game + foliage</span></td><td>Minnesota game + peak fall foliage, no major crowd surge</td>
+          <td class="num">$558–718<span class="verified">*</span></td><td class="num">$540–660</td><td class="num">$230–260</td>
+          <td class="num"><b>$1,328–1,638</b></td>
+        </tr>
+        <tr>
+          <td>Oct 15–18</td><td>Washington game + Fall Family Weekend — highest demand</td>
+          <td class="num">$380–640</td><td class="num">$840–1,050</td><td class="num">$240–280</td>
+          <td class="num"><b>$1,460–1,970</b></td>
+        </tr>
+        <tr class="cmp-best">
+          <td>Oct 22–25 <span class="pill good">Cheapest</span></td><td>No home game — quietest, near-peak-to-just-past-peak foliage, lowest hotel demand of the bunch</td>
+          <td class="num">$558–648<span class="verified">*</span></td><td class="num">$460–580</td><td class="num">$230–260</td>
+          <td class="num"><b>$1,248–1,488</b></td>
+        </tr>
+        <tr>
+          <td>Nov 5–8</td><td>Homecoming vs. Maryland, foliage mostly past peak</td>
+          <td class="num">$350–560</td><td class="num">$780–960</td><td class="num">$240–280</td>
+          <td class="num"><b>$1,370–1,800</b></td>
+        </tr>
+      </table>
+      <p class="hint" style="margin-top:8px;"><span class="verified">*</span> Flight range excludes United's specific late-afternoon EWR departure, which runs anomalously high both weekends ($1,058 for two on Oct 8–11; $1,382 for two on Oct 22–25) — see Transportation tab.</p>
+      <p class="hint" style="margin-top:8px;"><b>Reading this:</b> Oct 22–25 is now the cheapest weekend overall and still lands in peak-to-late foliage — but there's no home game. Oct 8–11 costs about $80–150 more per couple and adds a Minnesota home game to the same foliage window, which is the better trade if seeing a game matters. Oct 15–18 is the richest experience (game + Family Weekend together) but hotel prices roughly double. Sept 10–13 is cheapest of the estimated (non-live-checked) weekends but before peak color.</p>
+    </div>
+  </div>
+
+  <!-- REFERENCES -->
+  <div class="panel" id="refs">
+    <div class="card refs">
+      <h2>Sources <span class="verified">— checked Aug 3, 2026; re-verify before booking</span></h2>
+
+      <h3>Flights</h3>
+      <ul>
+        <li><a href="https://www.google.com/travel/flights?q=Flights%20from%20Newark%20to%20Indianapolis%20on%202026-10-08%20through%202026-10-11" target="_blank">Google Flights — live nonstop fares, Thu Oct 8 → Sun Oct 11, 2026 (checked Aug 3, 2026)</a></li>
+        <li><a href="https://www.google.com/travel/flights?q=Flights%20from%20Newark%20to%20Indianapolis%20on%202026-10-22%20through%202026-10-25" target="_blank">Google Flights — live nonstop fares, Thu Oct 22 → Sun Oct 25, 2026 (checked Aug 3, 2026)</a></li>
+        <li><a href="https://www.google.com/travel/flights?q=Flights%20from%20Newark%20to%20LAF%20on%202026-10-22%20through%202026-10-25" target="_blank">Google Flights — live fares into LAF (Purdue University Airport), Thu Oct 22 → Sun Oct 25, 2026 (checked Aug 3, 2026)</a></li>
+        <li><a href="https://www.expedia.com/lp/flight-routes/united-from-newark-liberty-intl-airport-to-indianapolis-intl/ua/ewr/ind" target="_blank">Expedia — United EWR ⇄ IND fares</a></li>
+        <li><a href="https://www.flightconnections.com/flights-from-ewr-to-ind" target="_blank">FlightConnections — EWR ⇄ IND nonstop schedule (United, Spirit)</a></li>
+        <li><a href="https://www.kayak.com/flight-routes/Newark-EWR/Indianapolis-IND" target="_blank">KAYAK — EWR ⇄ IND nonstop route pricing</a></li>
+        <li><a href="https://www.ind.com/about/media/media-releases/spirit-airlines-launches-new-nonstop-from-indy-to-newark" target="_blank">IND Airport — Spirit nonstop Indy–Newark announcement</a></li>
+        <li><a href="https://www.travelocity.com/lp/flight-routes/delta-from-laguardia-to-indianapolis-intl/dl/lga/ind" target="_blank">Travelocity — Delta LGA ⇄ IND fares</a></li>
+        <li><a href="https://www.expedia.com/cn/lp/flight-routes/delta-from-john-f-kennedy-intl-to-indianapolis-intl/dl/jfk/ind" target="_blank">Expedia — Delta JFK ⇄ IND fares</a></li>
+        <li><a href="https://www.travelocity.com/lp/flight-routes/american-airlines-from-newark-liberty-intl-airport-to-indianapolis-intl/aa/ewr/ind" target="_blank">Travelocity — American Airlines EWR ⇄ IND fares</a></li>
+        <li><a href="https://www.expedia.com/lp/flights/ewr/ind/newark-liberty-intl-airport-to-indianapolis" target="_blank">Expedia — Indianapolis ⇄ Newark fares</a></li>
+        <li><a href="https://www.expedia.com/lp/flights/ord/ewr/chicago-to-newark-liberty-intl-airport" target="_blank">Expedia — Chicago ⇄ Newark fares</a></li>
+        <li><a href="https://www.kayak.com/flight-routes/Newark-EWR/Chicago-O-Hare-Intl-ORD" target="_blank">KAYAK — EWR ⇄ ORD route pricing</a></li>
+      </ul>
+
+      <h3>Ground transport</h3>
+      <ul>
+        <li><a href="https://www.enterprise.com/en/car-rental-locations/us/in/indianapolis-international-airport-08f1.html" target="_blank">Enterprise — Indianapolis Airport location</a></li>
+        <li><a href="https://www.momondo.com/car-rental/Enterprise-Indianapolis.IND.ENTERPRISE.cla.ksp" target="_blank">Momondo — Enterprise IND daily rates</a></li>
+        <li><a href="https://ride.guru/estimate/West%20Lafayette,%20IN,%20USA/Indianapolis%20International%20Airport,%20Indianapolis,%20IN%2046241,%20USA" target="_blank">RideGuru — IND ⇄ West Lafayette fare estimate</a></li>
+        <li><a href="https://www.lafayettelimo.com/services/indianapolis-airport-shuttle-service" target="_blank">Lafayette Limo — IND shuttle pricing</a></li>
+        <li><a href="https://www.lafayettelimo.com/services/ohare-airport-shuttle-service" target="_blank">Lafayette Limo — O'Hare shuttle pricing</a></li>
+        <li><a href="https://goexpresstravel.com/lafayette-shuttle/" target="_blank">GO Express Travel — Lafayette Express shuttle pricing</a></li>
+      </ul>
+
+      <h3>Lodging</h3>
+      <ul>
+        <li><a href="https://www.hotelplanner.com/Hotels/7337-NEAR-Purdue-University" target="_blank">HotelPlanner — hotels near Purdue University</a></li>
+        <li><a href="https://www.booking.com/landmark/us/purdue-university1.html" target="_blank">Booking.com — hotels near Purdue University</a></li>
+        <li><a href="https://www.purdue.edu/newsroom/archive/purduetoday/releases/2022/Q4/family-weekend-scheduled-for-oct.-14-16-expect-increased-traffic.html" target="_blank">Purdue Today — Family Weekend rate-surge note</a></li>
+      </ul>
+
+      <h3>Events & timing</h3>
+      <ul>
+        <li><a href="https://purduesports.com/news/2026/01/27/purdue-footballs-2026-schedule-announced-on-btn" target="_blank">Purdue Athletics — 2026 football schedule</a></li>
+        <li><a href="https://purduesports.com/sports/football/schedule" target="_blank">Purdue Athletics — official schedule page</a></li>
+        <li><a href="https://purduehillel.org/parents-weekend" target="_blank">Purdue Hillel — Fall Family Weekend 2026 (Oct 16) reference</a></li>
+        <li><a href="https://www.purdueexponent.org/features/article_cfcb6a02-ff26-589c-b073-ec07aa5ecc36.html" target="_blank">Purdue Exponent — campus ranked for fall foliage</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <footer class="note">Built for John · Glen Rock, NJ → West Lafayette, IN · Ask to refresh prices any time before booking.</footer>
+</div>
+
+<script>
+  // Tabs
+  document.querySelectorAll('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // Cost estimator logic
+  const state = { airport:'ind', ground:'car', hotel:'standard' };
+
+  const flightCost = { ind:[300,640], ord:[270,500] };
+  const groundCost = {
+    ind: { car:[230,285], shuttle:[90,130], uber:[260,350] },
+    ord: { car:[265,325], shuttle:[220,220], uber:[300,420] }
+  };
+  const hotelCost = { standard:[480,660], premium:[780,1020] };
+
+  function fmt(n){ return '$' + n.toLocaleString(); }
+
+  function render(){
+    document.querySelectorAll('#airportToggle .toggle-btn').forEach(b=>b.classList.toggle('sel', b.dataset.airport===state.airport));
+    document.querySelectorAll('#groundToggle .toggle-btn').forEach(b=>b.classList.toggle('sel', b.dataset.ground===state.ground));
+    document.querySelectorAll('#hotelToggle .toggle-btn').forEach(b=>b.classList.toggle('sel', b.dataset.hotel===state.hotel));
+
+    const f = flightCost[state.airport];
+    const g = groundCost[state.airport][state.ground];
+    const h = hotelCost[state.hotel];
+
+    const table = document.getElementById('costTable');
+    table.innerHTML = '<tr><th>Line item</th><th class="num">Low</th><th class="num">High</th></tr>' +
+      `<tr><td>Flights (2 people, ${state.airport.toUpperCase()})</td><td class="num">${fmt(f[0])}</td><td class="num">${fmt(f[1])}</td></tr>` +
+      `<tr><td>Ground transport (${state.ground==='car'?'rental car':state.ground==='shuttle'?'shuttle':'Uber/Lyft + local rides'})</td><td class="num">${fmt(g[0])}</td><td class="num">${fmt(g[1])}</td></tr>` +
+      `<tr><td>Hotel, 3 nights (${state.hotel==='standard'?'standard':'on-campus premium'})</td><td class="num">${fmt(h[0])}</td><td class="num">${fmt(h[1])}</td></tr>`;
+
+    const lo = f[0]+g[0]+h[0];
+    const hi = f[1]+g[1]+h[1];
+    document.getElementById('totalRange').textContent = fmt(lo) + ' – ' + fmt(hi);
+  }
+
+  document.getElementById('airportToggle').addEventListener('click', e=>{
+    if(e.target.dataset.airport){ state.airport = e.target.dataset.airport; render(); }
+  });
+  document.getElementById('groundToggle').addEventListener('click', e=>{
+    if(e.target.dataset.ground){ state.ground = e.target.dataset.ground; render(); }
+  });
+  document.getElementById('hotelToggle').addEventListener('click', e=>{
+    if(e.target.dataset.hotel){ state.hotel = e.target.dataset.hotel; render(); }
+  });
+
+  render();
+</script>
+</body>
+</html>
