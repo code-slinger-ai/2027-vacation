@@ -2,17 +2,13 @@
 
 A small set of static HTML pages for trip research — no build tools, no server-side code, just files you open in a browser. This folder is ready to push straight to GitHub and turn into a free public site with GitHub Pages.
 
-**Live site:** https://code-slinger-ai.github.io/2027-vacation/
-
 ## Files
 
-- [index.html](index.html) — landing page linking to everything below
-- [destination_overview.html](destination_overview.html) — 18-destination tracker (when to go, costs, favorites/visited)
-- [trip_detail_planner.html](trip_detail_planner.html) — deep-dive Purdue trip plan
-- [resort_trip_planner.html](resort_trip_planner.html) — all-inclusive resort comparison (CR / DR / Aruba / Turks & Caicos)
-- [top_destinations_2026.html](top_destinations_2026.html) — compiled "best of 2026" destination ideas
-
-> Note: clicking these links on GitHub.com will show you the raw HTML source, not a rendered page — GitHub doesn't execute HTML on the repo view. To see the actual pages rendered, use the live site link above, or open the files locally in a browser.
+- `index.html` — landing page linking to everything below
+- `destination_overview.html` — 18-destination tracker (when to go, costs, favorites/visited)
+- `trip_detail_planner.html` — deep-dive Purdue trip plan
+- `resort_trip_planner.html` — all-inclusive resort comparison (CR / DR / Aruba / Turks & Caicos)
+- `top_destinations_2026.html` — compiled "best of 2026" destination ideas
 
 ## Publish it with GitHub Pages
 
