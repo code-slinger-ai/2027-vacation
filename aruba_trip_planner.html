@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aruba Deep Dive — Stay, Dive, Do (May 2027)</title>
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#f6f5f2; --panel:#ffffff; --ink:#1f2430; --muted:#6b7280;
+    --line:#e5e3dd; --accent:#8b5e34; --accent-dark:#5f3f22; --accent-soft:#f1e6d8;
+    --good:#3f7d5c; --good-bg:#e8f3ee; --warn:#a15c1f; --warn-bg:#fbeee0;
+    --bad:#b0432f; --bad-bg:#fbe9e5;
+    --gold:#c99a3d;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5;
+  }
+  .wrap{max-width:1080px; margin:0 auto; padding:28px 20px 60px;}
+  header.top{
+    background:linear-gradient(135deg, #1f5f6b, #2f8a94);
+    color:#fff; border-radius:14px; padding:26px 28px; margin-bottom:22px;
+    box-shadow:0 6px 18px rgba(31,95,107,.22);
+  }
+  header.top h1{margin:0 0 6px; font-size:1.55rem; font-weight:700;}
+  header.top .sub{opacity:.92; font-size:.95rem;}
+  header.top .meta{
+    display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:14px; font-size:.85rem;
+  }
+  header.top .meta span b{display:block; font-size:.7rem; text-transform:uppercase; letter-spacing:.04em; opacity:.75; font-weight:600;}
+  .tabs{
+    display:flex; gap:6px; flex-wrap:wrap; margin-bottom:18px; border-bottom:2px solid var(--line); padding-bottom:0;
+  }
+  .tab-btn{
+    background:none; border:none; padding:10px 16px; font-size:.92rem; font-weight:600;
+    color:var(--muted); cursor:pointer; border-bottom:3px solid transparent; margin-bottom:-2px;
+    transition:.15s;
+  }
+  .tab-btn:hover{color:var(--accent-dark);}
+  .tab-btn.active{color:var(--accent-dark); border-bottom-color:#2f8a94;}
+  .panel{display:none; animation:fade .2s ease;}
+  .panel.active{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:20px 22px; margin-bottom:16px; box-shadow:0 1px 3px rgba(0,0,0,.03);
+  }
+  .card h2{margin:0 0 4px; font-size:1.05rem;}
+  .card h2 .icon{margin-right:6px;}
+  .card .hint{color:var(--muted); font-size:.82rem; margin-bottom:14px;}
+  table{width:100%; border-collapse:collapse; font-size:.88rem;}
+  th, td{text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top;}
+  th{color:var(--muted); font-weight:600; font-size:.78rem; text-transform:uppercase; letter-spacing:.03em;}
+  tr:last-child td{border-bottom:none;}
+  .num{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .pill{
+    display:inline-block; padding:2px 9px; border-radius:99px; font-size:.72rem; font-weight:700;
+  }
+  .pill.good{background:var(--good-bg); color:var(--good);}
+  .pill.warn{background:var(--warn-bg); color:var(--warn);}
+  .pill.bad{background:var(--bad-bg); color:var(--bad);}
+  .pill.gold{background:#faf1dc; color:#8a6a1f;}
+  .pill.teal{background:#e3f1f2; color:#1f5f6b;}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  @media(max-width:720px){.grid2{grid-template-columns:1fr;}}
+  .opt-row{
+    display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--line);
+  }
+  .opt-row:last-child{border-bottom:none;}
+  .opt-row .label{font-weight:600; font-size:.9rem;}
+  .opt-row .desc{color:var(--muted); font-size:.78rem; margin-top:2px;}
+  .opt-row .price{font-weight:700; font-size:1rem; white-space:nowrap; margin-left:12px;}
+  select, input[type=radio]{accent-color:#2f8a94;}
+  .toggle-group{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;}
+  .toggle-btn{
+    border:1.5px solid var(--line); background:#fff; padding:8px 14px; border-radius:8px;
+    cursor:pointer; font-size:.85rem; font-weight:600; color:var(--ink);
+  }
+  .toggle-btn.sel{border-color:#2f8a94; background:#e3f1f2; color:#1f5f6b;}
+  .total-box{
+    background:#e3f1f2; border:1px solid #bcdadd; border-radius:10px; padding:16px 20px;
+    display:flex; justify-content:space-between; align-items:center; margin-top:8px;
+  }
+  .total-box .amt{font-size:1.6rem; font-weight:800; color:#1f5f6b;}
+  .total-box .lbl{font-size:.8rem; color:var(--muted);}
+  .refs{font-size:.82rem;}
+  .refs h3{font-size:.85rem; text-transform:uppercase; letter-spacing:.03em; color:var(--muted); margin:18px 0 8px;}
+  .refs h3:first-child{margin-top:0;}
+  .refs ul{margin:0 0 4px; padding-left:18px;}
+  .refs li{margin-bottom:5px;}
+  .refs a{color:var(--accent-dark);}
+  .verified{color:var(--muted); font-size:.72rem; margin-left:6px;}
+  .banner{
+    background:var(--warn-bg); border:1px solid #e9cfa6; color:var(--warn);
+    padding:10px 14px; border-radius:8px; font-size:.82rem; margin-bottom:16px;
+  }
+  .cmp-best{background:var(--good-bg) !important;}
+  footer.note{
+    text-align:center; color:var(--muted); font-size:.78rem; margin-top:26px;
+  }
+  .quick-take{border-radius:12px; padding:18px 20px; border:1px solid var(--line);}
+  .quick-take.cr{background:#fff8ee;}
+  .quick-take.dr{background:#eef8f7;}
+  .quick-take h3{margin:0 0 10px; font-size:1rem;}
+  .quick-take .qrow{display:flex; justify-content:space-between; gap:10px; padding:6px 0; border-bottom:1px dashed var(--line); font-size:.85rem;}
+  .quick-take .qrow:last-child{border-bottom:none;}
+  .quick-take .qrow b{font-weight:600; color:var(--muted); font-size:.78rem; text-transform:uppercase; letter-spacing:.02em;}
+  .resort-card{border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:12px;}
+  .resort-card .rname{font-weight:700; font-size:.96rem; margin-bottom:2px;}
+  .resort-card .rmeta{font-size:.8rem; color:var(--muted); margin-bottom:8px;}
+  .resort-card .rdesc{font-size:.85rem; margin-bottom:8px;}
+  .resort-card .rprice{font-size:.85rem; font-weight:700; color:#1f5f6b;}
+  .resort-card .rname a, table td a{color:#1f5f6b; text-decoration:none; border-bottom:1px solid #bcdadd;}
+  .resort-card .rname a:hover, table td a:hover{color:#164046; border-bottom-color:#164046;}
+  .resort-card.needs-addon{border-color:var(--bad); border-width:2px; background:var(--bad-bg);}
+  .addon-warning{display:flex; gap:8px; align-items:flex-start; background:#fff; border:1px solid var(--bad); border-radius:8px; padding:8px 12px; margin-top:8px; font-size:.82rem; color:var(--bad); font-weight:600;}
+  tr.needs-addon td:first-child{border-left:3px solid var(--bad);}
+</style>
+</head>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1>🇦🇼 Aruba Deep Dive — Where to Stay, Diving, Activities &amp; Day Trips</h1>
+    <div class="sub">A closer look at Aruba for the May 2027 resort trip: which part of the island to base in, how to fit in one or two dive days, what else there is to do, and what it all costs for 4 people in 2 rooms.</div>
+    <div class="meta">
+      <span><b>Party</b>4 adults · 2 rooms</span>
+      <span><b>Sample dates</b>Sat May 15 – Sat May 22, 2027 (7 nights)</span>
+      <span><b>Fly from</b>EWR / JFK / LGA</span>
+      <span><b>Researched</b>Nov 15, 2026</span>
+    </div>
+  </header>
+
+  <div class="banner">⚠️ Hotel rates below are researched May ranges, not quotes for these dates, and flights reuse the Aug 7, 2026 live quote from the resort comparison page. Recheck both before booking. Black Friday / Cyber Monday (Nov 27–30, 2026) is the next big discount window for May 2027 stays.</div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="summary">Summary</button>
+    <button class="tab-btn" data-tab="stay">Where to stay</button>
+    <button class="tab-btn" data-tab="dive">Diving</button>
+    <button class="tab-btn" data-tab="do">Activities</button>
+    <button class="tab-btn" data-tab="trips">Day trips</button>
+    <button class="tab-btn" data-tab="plan">Sample week</button>
+    <button class="tab-btn" data-tab="cost">Costs &amp; estimator</button>
+    <button class="tab-btn" data-tab="src">Sources</button>
+  </div>
+
+  <!-- SUMMARY -->
+  <section class="panel active" id="summary">
+    <div class="card">
+      <h2><span class="icon">🧭</span>Bottom line</h2>
+      <p style="font-size:.9rem;">Aruba works well for this trip if the group wants <b>easy, reliable water and lots of variety on land</b> rather than world-class diving. Two dive days are easy to fit in: one on the <b>west coast</b> (the Antilla wreck plus a reef) and one on the <b>south coast</b> (the Jane Sea wreck, the sunken airplanes, or Mangel Halto reef). Water is about 80–81°F in May with no wetsuit needed. Because the island is small, a rental car turns every other activity into a short drive.</p>
+      <p style="font-size:.9rem;"><b>Best overall base for this group: Eagle Beach.</b> It's quieter than Palm Beach and is 10–20 minutes from both dive areas, the Palm Beach catamarans, and Oranjestad. If you want everything included, the <b>Divi / Tamarijn all-inclusives</b> on the Druif stretch next door are the dive-friendly choice. <b>Savaneta</b>, on the south coast, is the budget and local-feel pick, with the best snorkeling and dive shops on your doorstep, but it needs a car for everything.</p>
+      <p style="font-size:.9rem; margin:0;"><b>Day trips:</b> Arikok National Park and the Natural Pool by jeep are a must. Add a catamaran snorkel sail and a beach-club day (Renaissance Island flamingos or De Palm Island). A Curaçao day trip by air is possible but adds roughly $1,200–1,600 for four. A one-day Bonaire hop isn't worth it.</p>
+    </div>
+
+    <div class="grid2">
+      <div class="quick-take dr">
+        <h3>💰 Total, 4 people / 7 nights (all-in)</h3>
+        <div class="qrow"><b>Savaneta beach house</b><span>~$8,600 – $13,100</span></div>
+        <div class="qrow"><b>Eagle Beach (Amsterdam Manor)</b><span>~$11,700 – $16,200</span></div>
+        <div class="qrow"><b>Renaissance (private island)</b><span>~$12,000 – $18,200</span></div>
+        <div class="qrow"><b>Divi / Tamarijn All-Inclusive</b><span>~$13,400 – $19,400</span></div>
+        <div class="qrow"><b>Palm Beach (Hilton)</b><span>~$13,800 – $18,300</span></div>
+        <div class="qrow" style="font-size:.78rem; color:var(--muted);"><span>Includes flights, 2 rooms with taxes, car, food, two 2-tank dive days each, a catamaran sail, a jeep tour and a beach-club day. See the Costs tab.</span></div>
+      </div>
+      <div class="quick-take cr">
+        <h3>📌 Key facts</h3>
+        <div class="qrow"><b>Weather</b><span>~1 in of rain for May; steady trade winds (~19–20 mph)</span></div>
+        <div class="qrow"><b>Water</b><span>~80–81°F; good visibility</span></div>
+        <div class="qrow"><b>Season</b><span>Shoulder season: lodging ~20–30% below winter</span></div>
+        <div class="qrow"><b>Entry fee</b><span>$20/person sustainability fee, paid online with the ED card</span></div>
+        <div class="qrow"><b>Room taxes</b><span>Plan ~25% on top of room rates, plus $3.50/room/night</span></div>
+        <div class="qrow"><b>Avoid</b><span>Memorial Day weekend (May 29–31, 2027) for pricing</span></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px;">
+      <h2><span class="icon">📝</span>Note on the earlier page</h2>
+      <p style="font-size:.88rem; margin:0;">The resort comparison page and project notes call Sat May 15 – Sat May 22 "6 nights"; it's actually <b>7 nights</b>. Every figure on this page uses 7 nights. The estimator lets you change that.</p>
+    </div>
+  </section>
+
+  <!-- WHERE TO STAY -->
+  <section class="panel" id="stay">
+    <div class="card">
+      <h2><span class="icon">🗺️</span>The five areas, compared for this trip</h2>
+      <div class="hint">Aruba is only about 20 miles long. Everything below is within a 10–30 minute drive of everything else, so the base sets the mood more than the access.</div>
+      <table>
+        <tr><th>Area</th><th>Feel</th><th>For diving</th><th>For activities</th><th>Watch out for</th></tr>
+        <tr class="cmp-best"><td><b>Eagle Beach</b></td><td>Wide, quiet beach; low-rise hotels; relaxed</td><td>10 min to Oranjestad dive piers; 15–20 min to the south coast</td><td>Central: 10 min to Palm Beach boats, 20 min to Arikok</td><td>Fewer restaurants within walking distance than Palm Beach</td></tr>
+        <tr><td><b>Palm Beach</b></td><td>High-rise resorts, casinos, nightlife; busiest</td><td>Closest to the Antilla wreck and Malmok/Arashi; west-coast shops</td><td>Most catamarans, watersports and tours leave from the beach here</td><td>Crowded beach; priciest rooms</td></tr>
+        <tr><td><b>Druif (Divi strip)</b></td><td>Between Eagle Beach and town; mostly the Divi / Tamarijn all-inclusives</td><td>House reef off the beach; Divi has packaged dives</td><td>Central, like Eagle Beach</td><td>All-inclusive bubble; you pay for meals even on days out</td></tr>
+        <tr><td><b>Oranjestad</b></td><td>Capital: shops, harbor, restaurants</td><td>Bucutiweg dive piers (S.E. Aruba Fly 'n Dive, Pure Diving) are 5 min away</td><td>Renaissance guests get Renaissance Island (flamingos) free</td><td>Town beach is limited; the island is the beach</td></tr>
+        <tr><td><b>Savaneta / south</b></td><td>Fishing villages, local feel, vacation rentals</td><td>Best: Mangel Halto shore diving, Nautilus and Aruba Bob dive shops, south-coast wrecks close by</td><td>Next to Zeerovers, San Nicolas murals, Baby Beach</td><td>Car required; 25–30 min to Palm Beach; little nightlife</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">🏨</span>Shortlist, with May room rates (per room, per night, before tax)</h2>
+      <div class="hint">For 2 rooms, double these. Add ~25% taxes and service plus $3.50/room/night. Ranges come from May listings on Kayak, Hotels.com and Expedia, and from published resort rates.</div>
+
+      <div class="resort-card">
+        <div class="rname">Amsterdam Manor Beach Resort <span class="pill good">9.1/10 Kayak</span> <span class="pill teal">Best value</span></div>
+        <div class="rmeta">Eagle Beach · across the road from the sand · kitchenettes</div>
+        <div class="rdesc">Dutch-style boutique resort with rooms large enough for longer stays. Kitchenettes let the group self-cater breakfast and lunch, which matters in Aruba where eating out is pricey.</div>
+        <div class="rprice">~$260 – $340 / room / night in May</div>
+      </div>
+
+      <div class="resort-card">
+        <div class="rname">Bucuti &amp; Tara Beach Resort <span class="pill good">9.6/10 Kayak</span> <span class="pill gold">Adults-only splurge</span></div>
+        <div class="rmeta">Eagle Beach · on the beach · Aruba's top-rated hotel</div>
+        <div class="rdesc">Owner-run, very quiet, and directly on Eagle Beach. Rates are dynamic; the 2025 summer season published a standard room at $560.</div>
+        <div class="rprice">~$560 – $850 / room / night</div>
+      </div>
+
+      <div class="resort-card">
+        <div class="rname">Divi Aruba / Tamarijn All Inclusive <span class="pill good">9.0/10 Expedia</span> <span class="pill teal">Dive-friendly AI</span></div>
+        <div class="rmeta">Druif · sister resorts sharing a beach and house reef · guests can use both</div>
+        <div class="rdesc">The only all-inclusive pair with a real dive angle: snorkeling off the beach, and dive packages can be added. Divi's Cyber Sale advertised AI rates from $236 per person per night for April–December 2026 travel; watch for the 2027 version over Black Friday.</div>
+        <div class="rprice">~$470 – $680 / room / night, all-inclusive for 2</div>
+      </div>
+
+      <div class="resort-card">
+        <div class="rname">Hilton Aruba Caribbean Resort <span class="pill warn">8.2/10 Kayak</span></div>
+        <div class="rmeta">Palm Beach · on the beach · big resort with a casino</div>
+        <div class="rdesc">Classic full-service Palm Beach base, steps from the catamaran piers and the Butterfly Farm. Holiday Inn Resort next door runs ~$250–320 if you want the same beach for less.</div>
+        <div class="rprice">~$380 – $460 / room / night in May</div>
+      </div>
+
+      <div class="resort-card">
+        <div class="rname">Renaissance Wind Creek Aruba <span class="pill good">8.9/10 Kayak</span> <span class="pill teal">Flamingo island included</span></div>
+        <div class="rmeta">Oranjestad · harbor-front · private Renaissance Island</div>
+        <div class="rdesc">Guests get free water-taxi access to Renaissance Island, including the adults-only Flamingo Beach. Non-guests pay $125 per adult and have to win a weekly online release. May is usually its cheapest month. Walking distance to the Bucutiweg dive piers.</div>
+        <div class="rprice">~$280 – $450 / room / night</div>
+      </div>
+
+      <div class="resort-card">
+        <div class="rname">Savaneta beach houses / villas <span class="pill teal">Budget &amp; local</span></div>
+        <div class="rmeta">Savaneta / Mangel Halto · whole house for 4 · car essential</div>
+        <div class="rdesc">2–4 bedroom houses by Mangel Halto and Zeerovers. One house covers both couples. For a splurge, Aruba Ocean Villas has overwater villas from about $850/night.</div>
+        <div class="rprice">~$300 – $500 / night for the whole house</div>
+      </div>
+
+      <div class="resort-card">
+        <div class="rname">Also on the earlier list</div>
+        <div class="rdesc" style="margin:0;">Barceló (AI, Palm Beach, ~$300–470), Riu Palace (AI, Eagle Beach, ~$300–420), Manchebo (Eagle Beach, AI as add-on, ~$450–650) and Secrets Baby Beach (AI, adults-only, south tip, ~$700–1,627). See the <a href="resort_trip_planner.html">resort comparison page</a>.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIVING -->
+  <section class="panel" id="dive">
+    <div class="card">
+      <h2><span class="icon">🤿</span>What Aruba diving is like</h2>
+      <p style="font-size:.88rem;">Gentle and wreck-heavy. A shallow sand shelf rings the island, so most diving is by short boat ride. Shops typically run a <b>2-tank morning trip</b> (about 8:30am–1pm) and pick the sites that day based on conditions and the group's certification. The west coast is calmer; the south coast has more current and the bigger wrecks. Water is about 80–81°F and visibility is commonly 60–100 ft.</p>
+      <table>
+        <tr><th>Site</th><th>Coast</th><th>Depth</th><th>Level</th><th>Why go</th></tr>
+        <tr><td><b>SS Antilla</b></td><td>West (Malmok)</td><td>~60 ft</td><td>Open Water</td><td>~400-ft WWII German freighter scuttled in 1940; one of the Caribbean's largest wrecks. The signature Aruba dive, and also good for snorkelers on top.</td></tr>
+        <tr><td><b>Jane Sea</b></td><td>South (Barcadera)</td><td>30–90 ft</td><td>Advanced</td><td>Upright 250-ft cement freighter with coral-covered hull. Often combined with Barcadera Reef. Can have current.</td></tr>
+        <tr><td><b>Sonesta / Renaissance airplanes</b></td><td>South (off Oranjestad)</td><td>~60 ft</td><td>Open Water</td><td>Two sunk aircraft on a reef slope; very photogenic.</td></tr>
+        <tr><td><b>Pedernales</b></td><td>West</td><td>~30 ft</td><td>Beginner</td><td>Shallow broken-up WWII tanker; easy second dive.</td></tr>
+        <tr><td><b>Mangel Halto / Kappel</b></td><td>South (Savaneta)</td><td>15–110 ft</td><td>All levels</td><td>Reef with seahorses, plus the small Kappel tug wreck at ~35–50 ft. Shore entry; also great snorkeling.</td></tr>
+        <tr><td><b>Jane C</b></td><td>South</td><td>60–90 ft</td><td>Advanced</td><td>170-ft freighter with current; rays and barracuda. Locals often rate it above the airplanes.</td></tr>
+      </table>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2><span class="icon">🏪</span>Operators &amp; prices (per person)</h2>
+        <table>
+          <tr><th>Shop</th><th>Base</th><th class="num">2-tank boat dive</th></tr>
+          <tr><td>Pure Diving Aruba</td><td>Oranjestad (Bucutiweg), dives the south</td><td class="num">from ~$109 own gear</td></tr>
+          <tr><td>S.E. Aruba Fly 'n Dive</td><td>Oranjestad (Bucutiweg)</td><td class="num">~$99–140 + rental</td></tr>
+          <tr><td>Aruba Eco Tours (max 3 divers)</td><td>Savaneta</td><td class="num">~$148–165</td></tr>
+          <tr><td>Antilla wreck trips via resellers</td><td>West coast</td><td class="num">~$173</td></tr>
+          <tr><td>Private boat for your group</td><td>Various</td><td class="num">~$500–600 per 2 divers</td></tr>
+        </table>
+        <p style="font-size:.8rem; color:var(--muted); margin:10px 0 0;">Budget <b>$110–175 per person per 2-tank day</b> including rental gear and local tax. Not certified? A PADI <b>Discover Scuba</b> try-dive at Mangel Halto runs about <b>$99–120</b>. Aruba's draft 2026–2031 tourism plan proposes a $25 marine conservation fee for divers; it isn't in effect yet.</p>
+      </div>
+      <div class="card">
+        <h2><span class="icon">📅</span>How to schedule two dive days</h2>
+        <ul style="font-size:.86rem; padding-left:18px; margin:0;">
+          <li><b>Dive day 1 (early in the trip), west coast:</b> Antilla wreck plus a reef or Pedernales. Calm and easy, so it's a good warm-up if anyone hasn't dived in a while.</li>
+          <li><b>Dive day 2 (mid-week), south coast:</b> Jane Sea plus Barcadera Reef if everyone is advanced; otherwise the airplanes plus Mangel Halto.</li>
+          <li><b>Finish diving at least 18–24 hours before flying home</b> (or to Curaçao). In practice, no dives in the last two days.</li>
+          <li>Morning trips leave the afternoon free for a beach, a nap or a sunset sail.</li>
+          <li>Non-divers in the group can snorkel the Antilla from a catamaran, or Mangel Halto from shore, on the same days.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACTIVITIES -->
+  <section class="panel" id="do">
+    <div class="card">
+      <h2><span class="icon">🎒</span>Activities beyond diving</h2>
+      <div class="hint">Prices are per person unless noted, from current listings. A tip of ~10–15% is customary on tours and boats.</div>
+      <table>
+        <tr><th>Activity</th><th>Time</th><th class="num">Price</th><th>Notes</th></tr>
+        <tr class="cmp-best"><td><b>Arikok National Park &amp; Natural Pool (jeep tour)</b></td><td>4–6 hrs</td><td class="num">$85–132</td><td>Covers ~20% of the island: caves, dunes, and the Conchi natural pool, which is only reachable by 4x4, on horseback or on foot. Don't try it in a regular rental car.</td></tr>
+        <tr><td>Arikok by UTV (you drive)</td><td>5–6 hrs</td><td class="num">$425–600 per 4-seat UTV</td><td>UTVs aren't allowed inside the park, so tours switch to a jeep for the pool. More adventurous, dustier.</td></tr>
+        <tr class="cmp-best"><td><b>Catamaran snorkel sail: Antilla + Boca Catalina</b></td><td>2.5–4.5 hrs</td><td class="num">$62–119</td><td>Open bar and snacks; turtles at Boca Catalina. Pricier options add a BBQ or a sunset.</td></tr>
+        <tr><td>Renaissance Island (Flamingo Beach)</td><td>Day</td><td class="num">$125</td><td>Adults-only flamingo beach. Passes release Saturdays at 9am Aruba time; free for Renaissance guests.</td></tr>
+        <tr><td>De Palm Island</td><td>6–7 hrs</td><td class="num">$112–183</td><td>All-inclusive island day: buffet, open bar, snorkel tours, water park. Fun, but busy.</td></tr>
+        <tr><td>Sunset or dinner cruise</td><td>2–3 hrs</td><td class="num">$50–93</td><td>Easy evening option from Palm Beach.</td></tr>
+        <tr><td>Parasailing / waverunners</td><td>15–60 min</td><td class="num">$70–75</td><td>Palm Beach.</td></tr>
+        <tr><td>Windsurf / kite lesson</td><td>1–2 hrs</td><td class="num">varies</td><td>May–July is peak wind; Hadicurari / Fisherman's Huts beach.</td></tr>
+        <tr><td>Arikok on your own</td><td>Half day</td><td class="num">~$15–20 park fee</td><td>Fontein and Quadirikiri caves and hiking with a regular car. Open 8am–4pm; check the current fee at the gate.</td></tr>
+      </table>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2><span class="icon">🚗</span>Free or cheap with a car: north loop</h2>
+        <ul style="font-size:.86rem; padding-left:18px; margin:0;">
+          <li><b>California Lighthouse</b>: 360° views from the island's northern tip</li>
+          <li><b>Arashi Beach</b>: calm snorkeling just south of the lighthouse</li>
+          <li><b>Alto Vista Chapel</b>: historic chapel among cactus fields</li>
+          <li><b>Bushiribana gold mill ruins</b> and the rugged east coast</li>
+          <li><b>Butterfly Farm</b> (Palm Beach) and <b>Bubali bird sanctuary</b></li>
+          <li><b>Casibari / Ayo rock formations</b>, and the Hooiberg climb for a view</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2><span class="icon">🚗</span>Free or cheap with a car: south loop</h2>
+        <ul style="font-size:.86rem; padding-left:18px; margin:0;">
+          <li><b>Mangel Halto</b>: mangrove-fringed lagoon with great snorkeling</li>
+          <li><b>Zeerovers</b> (Savaneta): fresh-caught fish on the dock, very cheap, cash; a local favorite</li>
+          <li><b>San Nicolas</b>: dozens of street murals; guided mural tours available</li>
+          <li><b>Baby Beach &amp; Rodger's Beach</b>: shallow, calm lagoon snorkeling</li>
+          <li><b>Donkey Sanctuary</b> (Santa Cruz): volunteer-run, donation-based</li>
+          <li><b>Aloe factory</b> and the <b>Ostrich Farm</b> on the way back</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- DAY TRIPS -->
+  <section class="panel" id="trips">
+    <div class="card">
+      <h2><span class="icon">✈️</span>Off-island day trips</h2>
+      <table>
+        <tr><th>Trip</th><th>How</th><th class="num">Cost for 4</th><th>Verdict</th></tr>
+        <tr><td><b>Curaçao</b> (Willemstad)</td><td>~30-min flight on Divi Divi Air, EZ Air or Winair; small turboprops. Book ahead; seats sell out.</td><td class="num">~$1,200 – $1,620<br><span style="font-size:.75rem; color:var(--muted);">flights $250–330 pp + car or tour</span></td><td><span class="pill warn">Maybe</span> Colorful UNESCO harbor town that's very different from Aruba. Plan 4–5 hours door to door on travel days. Don't schedule it within 18–24 hours after a dive. Small-airline delays and cancellations are a real risk; never put it on the day before your flight home.</td></tr>
+        <tr><td><b>Bonaire</b></td><td>40–50 min flight, often via Curaçao; ~$148 one-way</td><td class="num">$1,200+</td><td><span class="pill bad">Skip</span> Bonaire is the better dive island, but a one-day hop wastes most of the day on flights, and you can't fly soon after diving. Save it for its own trip.</td></tr>
+        <tr><td>Venezuela coast</td><td>—</td><td class="num">—</td><td><span class="pill bad">No</span> Not a practical or advisable day trip.</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h2><span class="icon">🏝️</span>On-island "day trips" that fill the same role</h2>
+      <p style="font-size:.88rem; margin:0;">For most groups the better use of a day is one of these: (1) <b>Arikok jeep tour</b> in the morning, then Baby Beach; (2) the <b>south loop</b>: Mangel Halto snorkel, lunch at Zeerovers, San Nicolas murals, Baby Beach; (3) a <b>beach-club day</b> on Renaissance Island or De Palm Island; (4) the <b>north loop</b>: lighthouse, Arashi snorkel, Alto Vista, a sunset sail.</p>
+    </div>
+  </section>
+
+  <!-- SAMPLE WEEK -->
+  <section class="panel" id="plan">
+    <div class="card">
+      <h2><span class="icon">🗓️</span>Sample 7-night week (Eagle Beach base, rental car)</h2>
+      <table>
+        <tr><th>Day</th><th>Morning</th><th>Afternoon / evening</th></tr>
+        <tr><td>Sat May 15</td><td>Fly in (~4.5 hr nonstop); pick up the car</td><td>Eagle Beach sunset; easy dinner nearby</td></tr>
+        <tr><td>Sun May 16</td><td><b>Dive day 1</b>: Antilla + west-coast reef (non-divers snorkel or beach)</td><td>Butterfly Farm, Palm Beach stroll, dinner</td></tr>
+        <tr><td>Mon May 17</td><td><b>Arikok jeep tour</b>: caves and the Natural Pool</td><td>Baby Beach; drive back through San Nicolas</td></tr>
+        <tr><td>Tue May 18</td><td><b>Dive day 2</b>: south coast (Jane Sea or airplanes + reef)</td><td>Lunch at Zeerovers; Mangel Halto snorkel</td></tr>
+        <tr><td>Wed May 19</td><td>Beach-club day: Renaissance Island or De Palm Island</td><td>Oranjestad dinner</td></tr>
+        <tr><td>Thu May 20</td><td>North loop: California Lighthouse, Arashi snorkel, Alto Vista</td><td><b>Catamaran sunset sail</b></td></tr>
+        <tr><td>Fri May 21</td><td>Free: beach, spa, kite lesson, or Curaçao day trip (now 3+ days after the last dive)</td><td>Farewell dinner</td></tr>
+        <tr><td>Sat May 22</td><td>Pack; one last swim</td><td>Fly home</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- COSTS -->
+  <section class="panel" id="cost">
+    <div class="card">
+      <h2><span class="icon">🧮</span>Cost breakdown: 4 people, 2 rooms, 7 nights</h2>
+      <div class="hint">Lodging includes ~25% taxes/service plus $3.50/room/night. The Savaneta house assumes ~15% for fees and taxes. Ranges run low to high.</div>
+      <table>
+        <tr><th>Item</th><th class="num">Savaneta house</th><th class="num">Eagle Beach (Amsterdam Manor)</th><th class="num">Renaissance</th><th class="num">Divi/Tamarijn AI</th><th class="num">Palm Beach (Hilton)</th></tr>
+        <tr><td>Lodging</td><td class="num">$2,415–4,025</td><td class="num">$4,599–5,999</td><td class="num">$4,949–7,924</td><td class="num">$8,274–11,949</td><td class="num">$6,699–8,099</td></tr>
+        <tr><td>Food &amp; drink</td><td class="num">$1,680–2,800<br><span style="font-size:.72rem;">$60–100 pp/day; kitchen</span></td><td class="num">$2,520–3,920<br><span style="font-size:.72rem;">$90–140 pp/day</span></td><td class="num">$2,520–3,920</td><td class="num">$560–1,120<br><span style="font-size:.72rem;">a few meals out</span></td><td class="num">$2,520–3,920</td></tr>
+        <tr><td>Flights (4 RT, nonstop)</td><td class="num" colspan="5" style="text-align:center;">$2,089–2,400 (American LGA $2,089 · JetBlue JFK $2,185 · Delta JFK $2,321)</td></tr>
+        <tr><td>Rental car, 7 days</td><td class="num" colspan="5" style="text-align:center;">$450–700 (compact SUV)</td></tr>
+        <tr><td>Diving: two 2-tank days × 4</td><td class="num" colspan="5" style="text-align:center;">$880–1,400</td></tr>
+        <tr><td>Catamaran + jeep tour + beach-club day × 4</td><td class="num" colspan="5" style="text-align:center;">$1,036–1,736 (Renaissance guests can skip the $500 island day pass)</td></tr>
+        <tr><td>Sustainability fee ($20 × 4)</td><td class="num" colspan="5" style="text-align:center;">$80</td></tr>
+        <tr style="background:#e3f1f2; font-weight:700;"><td>Total</td><td class="num">$8,630–13,141</td><td class="num">$11,654–16,235</td><td class="num">$12,004–18,160</td><td class="num">$13,369–19,385</td><td class="num">$13,754–18,335</td></tr>
+        <tr><td>Per person</td><td class="num">$2,158–3,285</td><td class="num">$2,914–4,059</td><td class="num">$3,001–4,540</td><td class="num">$3,342–4,846</td><td class="num">$3,438–4,584</td></tr>
+        <tr><td>Optional Curaçao day trip</td><td class="num" colspan="5" style="text-align:center;">+$1,200–1,620 for 4</td></tr>
+      </table>
+      <p style="font-size:.8rem; color:var(--muted); margin:10px 0 0;">Why these differ from the resort comparison page's $5,730–7,560: that figure covered only flights, 2 rooms and transfers, for a stay counted as 6 nights. This page adds taxes, a car, food, diving and activities, and uses the correct 7 nights.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">🎛️</span>Estimator</h2>
+      <div class="hint">Pick a base and adjust. Uses the midpoint of each range.</div>
+      <div class="toggle-group" id="stayBtns"></div>
+      <div class="opt-row"><div><div class="label">Nights</div></div><div><input type="range" id="nights" min="4" max="10" value="7"> <b id="nightsV">7</b></div></div>
+      <div class="opt-row"><div><div class="label">Divers in the group</div><div class="desc">Each diver does the selected number of 2-tank days (~$143 each)</div></div><div><select id="divers"><option>0</option><option>1</option><option>2</option><option>3</option><option selected>4</option></select></div></div>
+      <div class="opt-row"><div><div class="label">2-tank dive days</div></div><div><select id="diveDays"><option>1</option><option selected>2</option><option>3</option></select></div></div>
+      <div class="opt-row"><div><div class="label">Rental car</div><div class="desc">~$82/day for a compact SUV</div></div><div><input type="checkbox" id="car" checked></div></div>
+      <div class="opt-row"><div><div class="label">Core activities</div><div class="desc">Catamaran + jeep tour + beach-club day</div></div><div><input type="checkbox" id="acts" checked></div></div>
+      <div class="opt-row"><div><div class="label">Curaçao day trip</div></div><div><input type="checkbox" id="cur"></div></div>
+      <div class="total-box"><div><div class="lbl">Estimated total, 4 people</div><div class="lbl" id="pp"></div></div><div class="amt" id="total">$0</div></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">💡</span>Booking tips</h2>
+      <ul style="font-size:.86rem; padding-left:18px; margin:0;">
+        <li><b>Black Friday / Cyber Monday (Nov 27–30, 2026)</b>: Divi ran an "up to 50–60% off" Cyber Sale for 2026 travel, and the Hyatt Inclusive Collection (Secrets) runs flash sales. Book refundable and rebook if rates drop.</li>
+        <li><b>Stay out of Memorial Day weekend</b> (Fri May 28 – Mon May 31, 2027). Mid-May is the better-value window.</li>
+        <li><b>Sunday check-ins</b> tend to be cheapest; Saturday is the priciest night.</li>
+        <li>Pay the <b>$20 sustainability fee</b> on the ED card site up to 7 days before arrival; it can't be paid on landing.</li>
+        <li><b>Book the inter-island flight</b> on the airline's site well ahead if you want Curaçao; small planes sell out.</li>
+        <li>For Renaissance Island without staying there, be online <b>Saturday 9am Aruba time</b> the week before.</li>
+        <li>Confirm which hotels quote taxes in the rate; some add resort fees (The Westerly at Hilton, for example, charges $88.88/night).</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- SOURCES -->
+  <section class="panel" id="src">
+    <div class="card refs">
+      <h3>Diving</h3>
+      <ul>
+        <li><a href="https://www.scubadiving.com/node/48236" target="_blank">Scuba Diving: Aruba dive sites</a></li>
+        <li><a href="https://www.atlasandboots.com/?p=64658" target="_blank">Atlas &amp; Boots: 5 best Aruba dive sites according to divemasters</a></li>
+        <li><a href="https://www.visitaruba.com/scuba-diving/dive-site-map/" target="_blank">VisitAruba: dive site map</a></li>
+        <li><a href="https://www.expedia.com/zh/things-to-do/aruba-2-tank-guided-dive-for-certified-divers-with-own-equipment.a1040084.activity-details" target="_blank">Pure Diving Aruba: 2-tank guided dive</a></li>
+        <li><a href="https://checkout.shoreexcursionsgroup.com/two-tank-certified-scuba-p/caabseascuba.htm" target="_blank">Shore Excursions Group: two-tank certified dive</a></li>
+        <li><a href="https://arubaeco.tours/?p=25848" target="_blank">Aruba Eco Tours: small-group 2-tank boat dive</a></li>
+        <li><a href="https://www.travelocity.com/es/things-to-do/null.a48357196.detalles-actividades" target="_blank">Nautilus Dive Center: Discover Scuba</a></li>
+        <li><a href="https://www.stampednomad.com/digital-nomad-news/aruba-proposes-25-visitor-fee-in-draft-tourism-plan-eug52v" target="_blank">Proposed marine conservation fee (draft plan)</a></li>
+      </ul>
+      <h3>Where to stay &amp; rates</h3>
+      <ul>
+        <li><a href="https://destinationlesstravel.com/best-areas-where-to-stay-in-aruba/" target="_blank">Destinationless Travel: best areas to stay in Aruba</a></li>
+        <li><a href="https://www.kayak.com/Noord-Hotels-Amsterdam-Manor-Beach-Resort.32803.ksp" target="_blank">Kayak: Amsterdam Manor</a> · <a href="https://lookup.hotels.com/ho194513/hilton-aruba-caribbean-resort-and-casino-noord-aruba" target="_blank">Hotels.com: Hilton Aruba</a></li>
+        <li><a href="https://www.bucuti.com/rates" target="_blank">Bucuti &amp; Tara: rates</a> · <a href="https://www.kayak.com/Oranjestad-Hotels-Renaissance-Wind-Creek-Aruba-Resort.47106.ksp" target="_blank">Kayak: Renaissance Wind Creek</a></li>
+        <li><a href="https://www.diviresorts.com/divi-cyber-sale.htm" target="_blank">Divi Resorts: Cyber Sale</a> · <a href="https://www.theknot.com/us/jennifer-vardaro-and-nicholas-cusie-apr-2026/travel" target="_blank">Divi/Tamarijn published AI room rates</a></li>
+        <li><a href="https://www.expedia.com/Savaneta-Villas.d6094882-aaVillas.Travel-Guide-Accommodation" target="_blank">Expedia: Savaneta villas</a> · <a href="https://aruba.com/uk/stay-at/casa-alistaire" target="_blank">Aruba.com: Aruba Ocean Villas</a></li>
+        <li><a href="https://ai.eaglearuba.com/blog/understanding-aruba-27-percent-room-tax-and-3-50-environmental-fee/" target="_blank">Eagle Aruba: room tax &amp; environmental fee explained</a></li>
+      </ul>
+      <h3>Activities &amp; day trips</h3>
+      <ul>
+        <li><a href="https://www.travelocity.com/things-to-do/national-park-arikok-jeep-safari-adventure.a48512509.activity-details" target="_blank">Arikok jeep safari</a> · <a href="https://www.myarubaguide.com/book-tours/abc-tours-utv-thrill-seekers-all-inclusive" target="_blank">ABC Tours UTV pricing</a></li>
+        <li><a href="https://www.myarubaguide.com/blogs/boat-trips-in-aruba-your-insider-guide-to-snorkel-sunset-private-cruises" target="_blank">My Aruba Guide: boat trips</a> · <a href="https://travelocity.com/things-to-do/antilla-catalina-snorkel-sail.a205592.activity-details" target="_blank">Red Sail: Antilla &amp; Catalina snorkel sail</a></li>
+        <li><a href="https://enrichingpursuits.com/flamingo-beach-aruba/" target="_blank">Flamingo Beach day-pass guide</a> · <a href="https://www.travelocity.com/things-to-do/de-palm-island-all-inclusive-adventure.a205568.activity-details" target="_blank">De Palm Island</a></li>
+        <li><a href="https://www.farecompare.com/flights/Aruba-AUA/Curacao-CUR/market.html" target="_blank">FareCompare: Aruba ⇄ Curaçao</a> · <a href="https://lorenzigo.com/aruba-to-curacao/" target="_blank">Aruba to Curaçao logistics</a> · <a href="https://flights.winair.sx/en/flights-from-aruba-to-bonaire" target="_blank">Winair: Aruba to Bonaire</a></li>
+        <li><a href="https://cluballiance.aaa.com/the-extra-mile/series/traveler/7-fun-things-to-do-in-aruba" target="_blank">AAA: things to do in Aruba</a></li>
+      </ul>
+      <h3>Practical</h3>
+      <ul>
+        <li><a href="https://www.aruba.com/uk/sustainability-fee" target="_blank">Aruba.com: sustainability fee</a></li>
+        <li><a href="https://www.jetsetteralerts.com/visiting-aruba-in-may/" target="_blank">Jetsetter Alerts: visiting Aruba in May</a></li>
+        <li><a href="https://www.kayak.com/Aruba-Car-Rentals.12.crc.html" target="_blank">Kayak: Aruba car rentals</a> · <a href="https://www.numbeo.com/cost-of-living/country_result.jsp?country=Aruba" target="_blank">Numbeo: Aruba restaurant prices</a></li>
+        <li>Flights: Google Flights live quote, May 15–22, 2027, 4 adults (checked Aug 7, 2026; see <a href="resort_trip_planner.html">resort comparison page</a>)</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer class="note"><a href="index.html" style="color:var(--accent-dark);">← Back to Vacation Planner</a> · Researched Nov 15, 2026</footer>
+</div>
+
+<script>
+  document.querySelectorAll('.tab-btn').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('.tab-btn').forEach(function(x){x.classList.remove('active');});
+      document.querySelectorAll('.panel').forEach(function(x){x.classList.remove('active');});
+      b.classList.add('active');
+      document.getElementById(b.getAttribute('data-tab')).classList.add('active');
+    });
+  });
+
+  // Midpoints: per-room or per-house nightly rate (pre-tax), tax multiplier, food per person per day
+  var STAYS = [
+    {id:'sav', name:'Savaneta house', rate:400, rooms:1, tax:1.15, env:0, food:80, island:false},
+    {id:'eagle', name:'Eagle Beach', rate:300, rooms:2, tax:1.25, env:3.5, food:115, island:false},
+    {id:'ren', name:'Renaissance', rate:365, rooms:2, tax:1.25, env:3.5, food:115, island:true},
+    {id:'ai', name:'Divi/Tamarijn AI', rate:575, rooms:2, tax:1.25, env:3.5, food:30, island:false},
+    {id:'palm', name:'Palm Beach', rate:420, rooms:2, tax:1.25, env:3.5, food:115, island:false}
+  ];
+  var sel = 'eagle';
+  var wrap = document.getElementById('stayBtns');
+  STAYS.forEach(function(s){
+    var b = document.createElement('button');
+    b.className = 'toggle-btn' + (s.id===sel ? ' sel' : '');
+    b.textContent = s.name;
+    b.onclick = function(){ sel = s.id; wrap.querySelectorAll('.toggle-btn').forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); calc(); };
+    wrap.appendChild(b);
+  });
+  function fmt(n){ return '$' + Math.round(n).toLocaleString('en-US'); }
+  function calc(){
+    var s = STAYS.filter(function(x){return x.id===sel;})[0];
+    var n = +document.getElementById('nights').value;
+    document.getElementById('nightsV').textContent = n;
+    var lodging = s.rate * s.rooms * n * s.tax + s.env * s.rooms * n;
+    var food = s.food * 4 * n;
+    var flights = 2245, fee = 80;
+    var dives = +document.getElementById('divers').value * +document.getElementById('diveDays').value * 142.5;
+    var car = document.getElementById('car').checked ? 82 * n : 0;
+    var acts = 0;
+    if(document.getElementById('acts').checked){ acts = 4 * (90.5 + 108.5) + (s.island ? 0 : 4 * 147.5); }
+    var cur = document.getElementById('cur').checked ? 1410 : 0;
+    var t = lodging + food + flights + fee + dives + car + acts + cur;
+    document.getElementById('total').textContent = fmt(t);
+    document.getElementById('pp').textContent = '≈ ' + fmt(t/4) + ' per person';
+  }
+  ['nights','divers','diveDays','car','acts','cur'].forEach(function(id){
+    document.getElementById(id).addEventListener('input', calc);
+    document.getElementById(id).addEventListener('change', calc);
+  });
+  calc();
+</script>
+</body>
+</html>
